@@ -1,0 +1,12 @@
+---
+# Static frontend — served directly by CF staticfile buildpack
+applications:
+  - name: coins-agent-static
+    memory: 64M
+    disk_quota: 256M
+    instances: 1
+    buildpacks:
+      - staticfile_buildpack
+    path: .
+    routes:
+      - route: coins-agent-ui.cfapps.eu01-canary.hana.ondemand.com

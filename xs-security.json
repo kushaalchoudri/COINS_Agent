@@ -1,0 +1,7 @@
+{
+  "xsappname": "coins-agent",
+  "tenant-mode": "dedicated",
+  "description": "COINS Agent XSUAA security configuration",
+  "scopes": [],
+  "role-templates": []
+}

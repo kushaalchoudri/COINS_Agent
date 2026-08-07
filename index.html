@@ -8,547 +8,1204 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:        #f0f2f5;
-      --surface:   #ffffff;
-      --primary:   #0070f3;
-      --primary-d: #005bc4;
-      --border:    #e2e8f0;
-      --muted:     #64748b;
-      --success:   #10b981;
-      --error:     #ef4444;
-      --savings:   #0070f3;
-      --increase:  #f59e0b;
-      --radius:    16px;
-      --font:      'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bg:       #f0f4f8;
+      --surface:  #ffffff;
+      --primary:  #0070f3;
+      --prim-d:   #005bc4;
+      --border:   #e2e8f0;
+      --muted:    #64748b;
+      --success:  #10b981;
+      --error:    #ef4444;
+      --warn:     #f59e0b;
+      --radius:   12px;
+      --font:     'Segoe UI', system-ui, -apple-system, sans-serif;
+      --section-gap: 28px;
     }
 
     body {
       font-family: var(--font);
       background: var(--bg);
-      height: 100dvh;
+      min-height: 100dvh;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 16px;
+      padding: 32px 16px 60px;
     }
+
+    /* ── Shared card ── */
+    .card {
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      padding: 36px 40px;
+      width: 100%;
+    }
+
+    /* ── Screens ── */
+    .screen { display: none; width: 100%; max-width: 540px; }
+    .screen.active { display: flex; flex-direction: column; gap: 20px; }
+    #form-screen.active { max-width: 760px; }
+
+    /* ── Typography ── */
+    h1 { font-size: 1.7rem; font-weight: 800; color: #0f172a; }
+    h2 { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    h3 { font-size: .92rem; font-weight: 700; color: #0f172a; letter-spacing: .02em; text-transform: uppercase; }
+    p.sub { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 22px; border-radius: 10px; font-size: .92rem; font-weight: 600;
+      cursor: pointer; transition: all .18s; border: none; font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-primary  { background: var(--primary); color: #fff; }
+    .btn-primary:hover  { background: var(--prim-d); }
+    .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .btn-outline  { background: none; border: 1.5px solid var(--border); color: #334155; }
+    .btn-outline:hover  { border-color: var(--primary); color: var(--primary); }
+    .btn-success  { background: var(--success); color: #fff; }
+    .btn-success:hover  { opacity: .88; }
+    .btn-danger   { background: var(--error); color: #fff; }
+    .btn-sm { padding: 7px 14px; font-size: .82rem; }
+    .btn-ai {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px; font-size: .82rem; font-weight: 600;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+      border: none; cursor: pointer; transition: opacity .18s; font-family: inherit;
+    }
+    .btn-ai:hover    { opacity: .88; }
+    .btn-ai:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-ai .spinner { width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Form elements ── */
+    label { font-size: .84rem; font-weight: 600; color: #334155; display: block; margin-bottom: 5px; }
+    label .req { color: var(--error); margin-left: 2px; }
+    input[type=text], input[type=date], input[type=number], textarea, select {
+      width: 100%; padding: 10px 13px; border: 1.5px solid var(--border);
+      border-radius: 9px; font-size: .9rem; font-family: inherit;
+      transition: border-color .18s, box-shadow .18s; background: #fff; color: #0f172a;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0,112,243,.12);
+    }
+    input.error, textarea.error, select.error { border-color: var(--error); }
+    textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+    select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; padding-right: 36px; }
+    input[type=number] { -moz-appearance: textfield; }
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .field-hint { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+    .field-error { font-size: .78rem; color: var(--error); margin-top: 4px; display: none; }
+    .field-wrap { display: flex; flex-direction: column; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
 
     /* ── Token screen ── */
-    #token-screen {
-      background: var(--surface);
-      border-radius: 24px;
-      padding: 48px 40px;
-      width: 100%;
-      max-width: 440px;
-      box-shadow: 0 8px 40px rgba(0,0,0,.10);
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-    #token-screen h1 { font-size: 1.6rem; font-weight: 700; color: #1e293b; }
-    #token-screen p  { color: var(--muted); font-size: .93rem; line-height: 1.5; }
-    #token-screen label { font-size: .85rem; font-weight: 600; color: #334155; display: block; margin-bottom: 6px; }
-    #token-input {
-      width: 100%; padding: 12px 16px; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: .95rem; font-family: inherit; transition: border-color .2s;
-    }
-    #token-input:focus { outline: none; border-color: var(--primary); }
-    #token-btn {
-      width: 100%; padding: 13px; background: var(--primary); color: #fff;
-      border: none; border-radius: 10px; font-size: 1rem; font-weight: 600;
-      cursor: pointer; transition: background .2s;
-    }
-    #token-btn:hover { background: var(--primary-d); }
+    #token-error { display:none; margin-top:8px; color: var(--error); font-size:.82rem; padding:8px 12px; background:#fef2f2; border-radius:8px; border:1px solid #fecaca; }
 
-    /* ── Chat shell ── */
-    #chat-shell {
-      display: none;
-      flex-direction: column;
-      width: 100%;
-      max-width: 800px;
-      height: 100%;
-      max-height: 94dvh;
-      background: var(--surface);
-      border-radius: 24px;
-      box-shadow: 0 8px 40px rgba(0,0,0,.10);
+    /* ── Type selection ── */
+    .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .type-card {
+      border: 2px solid var(--border); border-radius: 14px; padding: 24px 20px;
+      cursor: pointer; transition: all .18s; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      background: none; font-family: inherit;
+    }
+    .type-card:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+    .type-card .icon { font-size: 2rem; }
+    .type-card .label { font-size: 1rem; font-weight: 700; color: #0f172a; }
+    .type-card .desc  { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+    .type-card.increase:hover { border-color: var(--warn); background: #fffbeb; }
+    .type-card.savings:hover  { border-color: var(--success); background: #f0fdf4; }
+
+    /* ── Form screen ── */
+    .form-header {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+    }
+    .back-btn {
+      background: none; border: none; cursor: pointer; color: var(--muted);
+      font-size: 1.2rem; padding: 4px; border-radius: 6px; transition: color .18s;
+    }
+    .back-btn:hover { color: var(--primary); }
+    .type-pill {
+      padding: 4px 12px; border-radius: 20px; font-size: .75rem; font-weight: 700;
+      background: #fef3c7; color: #92400e;
+    }
+
+    /* sections */
+    .form-section {
+      border: 1.5px solid var(--border); border-radius: var(--radius);
       overflow: hidden;
     }
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 20px; background: #f8fafc; border-bottom: 1.5px solid var(--border);
+    }
+    .section-num {
+      width: 24px; height: 24px; border-radius: 50%; background: var(--primary);
+      color: #fff; font-size: .75rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .section-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 
-    /* header */
-    .chat-header {
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, #0070f3, #00c6fb);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1rem; flex-shrink: 0;
-    }
-    .chat-header-info h2  { font-size: .95rem; font-weight: 700; color: #1e293b; }
-    .chat-header-info p   { font-size: .75rem; color: var(--muted); }
-    .header-spacer        { flex: 1; }
-    .ticket-type-badge {
-      display: none;
-      padding: 4px 12px; border-radius: 20px;
-      font-size: .75rem; font-weight: 700; letter-spacing: .03em;
-    }
-    .ticket-type-badge.savings  { background: #dbeafe; color: #1d4ed8; }
-    .ticket-type-badge.increase { background: #fef3c7; color: #92400e; }
-    .logout-btn {
-      background: none; border: 1.5px solid var(--border); border-radius: 8px;
-      padding: 5px 12px; font-size: .78rem; color: var(--muted); cursor: pointer; transition: all .2s;
-    }
-    .logout-btn:hover { border-color: var(--primary); color: var(--primary); }
+    /* summary with AI button */
+    .summary-wrap { position: relative; }
+    .summary-actions { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
 
-    /* messages */
-    #messages {
-      flex: 1; overflow-y: auto; padding: 24px 20px;
-      display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth;
+    /* people picker */
+    .picker-wrap { position: relative; }
+    .picker-input-row { display: flex; gap: 8px; }
+    .picker-input-row .picker-input { flex: 1; }
+    .picker-search-btn {
+      padding: 10px 14px; background: var(--primary); color: #fff; border: none;
+      border-radius: 9px; font-size: .85rem; font-weight: 600; cursor: pointer;
+      transition: background .18s; white-space: nowrap; font-family: inherit;
     }
-    #messages::-webkit-scrollbar { width: 4px; }
-    #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .picker-search-btn:hover    { background: var(--prim-d); }
+    .picker-search-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .picker-dropdown {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 100;
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 260px; overflow-y: auto; display: none;
+    }
+    .picker-dropdown.open { display: block; }
+    .picker-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; cursor: pointer; transition: background .12s;
+    }
+    .picker-item:hover { background: #f1f5f9; }
+    .picker-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--primary);
+      color: #fff; font-size: .8rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .picker-info .name  { font-size: .88rem; font-weight: 600; color: #0f172a; }
+    .picker-info .iname { font-size: .76rem; color: var(--muted); }
+    .picker-empty { padding: 14px; text-align: center; color: var(--muted); font-size: .85rem; }
+    .picker-loading { padding: 14px; text-align: center; color: var(--muted); font-size: .85rem; }
+    .picker-selected {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 20px;
+      padding: 4px 10px 4px 6px; font-size: .82rem; font-weight: 600; color: #1d4ed8;
+      margin-top: 6px;
+    }
+    .picker-selected .remove-btn {
+      background: none; border: none; cursor: pointer; color: #93c5fd;
+      font-size: 1rem; line-height: 1; padding: 0; transition: color .12s;
+    }
+    .picker-selected .remove-btn:hover { color: var(--error); }
 
-    .msg-row { display: flex; gap: 10px; align-items: flex-end; animation: fadeUp .22s ease; }
-    .msg-row.user { flex-direction: row-reverse; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
+    /* cost checkboxes */
+    .cost-type-row {
+      border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden;
+    }
+    .cost-type-header {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      cursor: pointer; user-select: none; transition: background .12s;
+    }
+    .cost-type-header:hover { background: #f8fafc; }
+    .cost-type-header input[type=checkbox] { width: 17px; height: 17px; cursor: pointer; accent-color: var(--primary); }
+    .cost-type-header .ct-label { font-size: .9rem; font-weight: 600; color: #0f172a; flex: 1; }
+    .cost-type-body { display: none; padding: 12px 16px 16px; border-top: 1.5px solid var(--border); background: #fafbfc; }
+    .cost-type-body.open { display: block; }
+    .eur-wrap { position: relative; }
+    .eur-prefix {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-weight: 600; font-size: .9rem; pointer-events: none;
+    }
+    .eur-input { padding-left: 28px !important; }
+
+    .total-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: #f0f9ff; border: 1.5px solid #bae6fd;
+      border-radius: 10px; margin-top: 4px;
+    }
+    .total-row .label { font-size: .9rem; font-weight: 700; color: #0369a1; }
+    .total-row .amount { font-size: 1.1rem; font-weight: 800; color: #0369a1; }
+
+    /* action bar */
+    .action-bar {
+      position: sticky; bottom: 0; background: rgba(255,255,255,.95);
+      backdrop-filter: blur(8px); border-top: 1px solid var(--border);
+      padding: 16px 20px; display: flex; justify-content: flex-end; gap: 10px;
+      margin: 0 -40px -36px; border-radius: 0 0 18px 18px;
     }
 
-    .msg-avatar {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: linear-gradient(135deg, #0070f3, #00c6fb);
-      display: flex; align-items: center; justify-content: center;
-      font-size: .8rem; flex-shrink: 0;
+    /* ── Preview modal ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 1000; align-items: center; justify-content: center; padding: 20px;
     }
-    .msg-row.user .msg-avatar { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 18px; max-width: 600px; width: 100%;
+      max-height: 90dvh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25); animation: slideUp .22s ease;
+    }
+    @keyframes slideUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+    .modal-header {
+      padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body   { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
 
-    .bubble {
-      max-width: 74%; padding: 11px 15px; border-radius: var(--radius);
-      font-size: .9rem; line-height: 1.6; word-break: break-word;
+    .preview-card {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .msg-row.bot  .bubble { background: #f1f5f9; color: #1e293b; border-bottom-left-radius: 4px; }
-    .msg-row.user .bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .preview-card .pc-num { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .preview-card .pc-title { font-size: .95rem; font-weight: 700; color: #0f172a; }
+    .preview-card .pc-row { display: flex; gap: 6px; align-items: baseline; font-size: .84rem; }
+    .preview-card .pc-label { color: var(--muted); min-width: 70px; flex-shrink: 0; }
+    .preview-card .pc-val { color: #0f172a; font-weight: 500; }
+    .preview-card .pc-cost { font-size: 1rem; font-weight: 800; color: var(--primary); }
 
-    /* ── Type selection card ── */
-    .type-select-card {
-      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 18px;
-      padding: 24px; display: flex; flex-direction: column; gap: 16px;
-      animation: fadeUp .25s ease;
+    /* ── Results screen ── */
+    .result-card {
+      border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
     }
-    .type-select-card p { font-size: .88rem; color: var(--muted); text-align: center; }
-    .type-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .type-btn {
-      padding: 18px 14px; border: 2px solid transparent; border-radius: 14px;
-      cursor: pointer; transition: all .2s; display: flex; flex-direction: column;
-      align-items: center; gap: 8px; font-family: inherit;
-    }
-    .type-btn .icon { font-size: 1.8rem; }
-    .type-btn .label { font-weight: 700; font-size: .92rem; }
-    .type-btn .desc  { font-size: .75rem; color: var(--muted); text-align: center; line-height: 1.3; }
-    .type-btn.savings  { background: #eff6ff; border-color: #bfdbfe; }
-    .type-btn.increase { background: #fffbeb; border-color: #fde68a; }
-    .type-btn.savings:hover  { background: #dbeafe; border-color: #3b82f6; }
-    .type-btn.increase:hover { background: #fef3c7; border-color: #f59e0b; }
-
-    /* ── Ticket card ── */
-    .ticket-card {
-      border: 2px solid var(--success); border-radius: 14px; padding: 18px 20px;
-      background: #f0fdf4; display: flex; flex-direction: column; gap: 10px;
-      animation: fadeUp .3s ease;
-    }
-    .ticket-card .tc-title   { font-weight: 700; color: var(--success); font-size: .92rem; }
-    .ticket-card .tc-summary { font-size: .92rem; color: #1e293b; font-weight: 500; }
-    .ticket-card a {
+    .result-card.ok  { background: #f0fdf4; border: 2px solid var(--success); }
+    .result-card.err { background: #fef2f2; border: 2px solid var(--error); }
+    .result-card .rc-title { font-weight: 700; font-size: .95rem; }
+    .result-card.ok  .rc-title { color: var(--success); }
+    .result-card.err .rc-title { color: var(--error); }
+    .result-card a {
       display: inline-flex; align-items: center; gap: 6px; background: var(--success);
-      color: #fff; text-decoration: none; padding: 9px 18px; border-radius: 8px;
-      font-weight: 600; font-size: .86rem; width: fit-content; transition: opacity .2s;
+      color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px;
+      font-weight: 600; font-size: .85rem; width: fit-content; transition: opacity .18s;
     }
-    .ticket-card a:hover { opacity: .85; }
+    .result-card a:hover { opacity: .85; }
+    .result-card .rc-err { font-size: .84rem; color: #991b1b; }
+    .result-card .rc-summary { font-size: .88rem; color: #0f172a; }
 
-    .error-card {
-      border: 2px solid var(--error); border-radius: 14px; padding: 14px 18px;
-      background: #fef2f2; font-size: .86rem; color: #991b1b;
+    /* progress indicator */
+    .progress-wrap { text-align: center; padding: 20px 0; }
+    .progress-wrap .spinner-lg {
+      width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--primary);
+      border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px;
     }
+    .progress-wrap p { color: var(--muted); font-size: .9rem; }
 
-    .status-msg { font-size: .82rem; color: var(--muted); font-style: italic; padding-left: 40px; }
+    /* toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; padding: 10px 20px; border-radius: 8px;
+      font-size: .86rem; font-weight: 500; z-index: 2000;
+      animation: toastIn .2s ease; pointer-events: none;
+    }
+    @keyframes toastIn { from { opacity:0; transform: translateX(-50%) translateY(8px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
 
-    /* typing */
-    .typing { display: flex; gap: 4px; padding: 10px 14px; align-items: center; }
-    .typing span { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; animation: bounce .8s infinite; }
-    .typing span:nth-child(2) { animation-delay: .15s; }
-    .typing span:nth-child(3) { animation-delay: .30s; }
-    @keyframes bounce {
-      0%, 80%, 100% { transform: translateY(0); }
-      40%           { transform: translateY(-6px); }
+    /* ── Tab bar ── */
+    .tab-bar {
+      display: flex; gap: 8px; margin-bottom: 20px;
+      border-bottom: 2px solid var(--border); padding-bottom: 0;
     }
+    .tab-btn {
+      padding: 10px 18px; border: none; background: none; cursor: pointer;
+      font-family: inherit; font-size: .88rem; font-weight: 600; color: var(--muted);
+      border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .18s;
+    }
+    .tab-btn:hover  { color: var(--primary); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
 
-    /* input */
-    .input-area {
-      padding: 14px 18px; border-top: 1px solid var(--border);
-      display: flex; gap: 10px; align-items: flex-end; background: var(--surface);
+    /* ── Dashboard ── */
+    .dash-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
     }
-    #user-input {
-      flex: 1; padding: 11px 15px; border: 1.5px solid var(--border);
-      border-radius: 12px; font-size: .92rem; font-family: inherit;
-      resize: none; min-height: 46px; max-height: 130px; overflow-y: auto;
-      transition: border-color .2s; line-height: 1.5;
+    .status-group { margin-bottom: 24px; }
+    .status-group-title {
+      font-size: .78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--muted); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
     }
-    #user-input:focus { outline: none; border-color: var(--primary); }
-    #send-btn {
-      width: 44px; height: 44px; flex-shrink: 0; background: var(--primary);
-      border: none; border-radius: 12px; color: #fff; font-size: 1.1rem;
-      cursor: pointer; transition: background .2s, transform .1s;
-      display: flex; align-items: center; justify-content: center;
+    .status-group-title .count {
+      background: var(--border); color: var(--muted); border-radius: 20px;
+      padding: 1px 8px; font-size: .74rem;
     }
-    #send-btn:hover   { background: var(--primary-d); }
-    #send-btn:active  { transform: scale(.93); }
-    #send-btn:disabled { background: #cbd5e1; cursor: default; transform: none; }
+    .ticket-card-dash {
+      border: 1.5px solid var(--border); border-radius: 12px;
+      margin-bottom: 10px; overflow: hidden; transition: border-color .18s;
+    }
+    .ticket-card-dash:hover { border-color: #94a3b8; }
+    .ticket-header {
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+      background: #f8fafc; border-bottom: 1px solid var(--border);
+    }
+    .ticket-key {
+      font-size: .8rem; font-weight: 700; color: var(--primary);
+      text-decoration: none; white-space: nowrap;
+    }
+    .ticket-key:hover { text-decoration: underline; }
+    .ticket-summary { font-size: .9rem; font-weight: 600; color: #0f172a; flex: 1; }
+    .ticket-date { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+    .ticket-cost { font-size: .78rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
 
-    /* markdown */
-    .bubble strong { font-weight: 700; }
-    .bubble em     { font-style: italic; }
-    .bubble code   { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: .86em; }
+    .ticket-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+    .insight-box {
+      background: #fefce8; border: 1px solid #fef08a; border-radius: 8px;
+      padding: 10px 14px; font-size: .85rem; color: #713f12; line-height: 1.5;
+    }
+    .insight-box .insight-label { font-weight: 700; margin-bottom: 3px; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+
+    .action-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      background: #fafafa;
+    }
+    .action-row .action-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+    .action-text { flex: 1; font-size: .85rem; color: #334155; line-height: 1.5; font-style: italic; }
+    .action-btn {
+      padding: 7px 14px; border-radius: 8px; border: none; font-size: .8rem;
+      font-weight: 600; cursor: pointer; font-family: inherit; transition: all .18s;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .action-btn.comment-btn { background: var(--primary); color: #fff; }
+    .action-btn.comment-btn:hover { background: var(--prim-d); }
+    .action-btn.status-btn  { background: #7c3aed; color: #fff; }
+    .action-btn.status-btn:hover  { opacity: .85; }
+    .action-btn:disabled { background: var(--success); cursor: default; }
+    .action-btn.done { background: var(--success); color: #fff; }
+
+    .last-comment {
+      font-size: .8rem; color: var(--muted); padding: 6px 0 0;
+      border-top: 1px solid var(--border);
+    }
+    .last-comment strong { color: #334155; }
+
+    .dash-empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+    .dash-loading { text-align: center; padding: 40px; color: var(--muted); font-size: .9rem; }
+    .dash-loading .spinner-lg { width: 32px; height: 32px; border-width: 3px; margin: 0 auto 12px; }
   </style>
 </head>
 <body>
 
-<!-- Token screen -->
-<div id="token-screen">
-  <div>
-    <h1>🤖 COINS Agent</h1>
-    <p style="margin-top:8px">AI-powered JIRA ticket creation for the COINS project. Enter your JIRA Personal Access Token to get started.</p>
+<!-- ════════════════════════════════════════════════════════════
+     SCREEN 1 — Ticket type selection
+═════════════════════════════════════════════════════════════ -->
+<div id="type-screen" class="screen active">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <span style="font-size:2rem">🤖</span>
+      <div><h1>COINS Agent</h1><p class="sub" style="margin-top:2px">Create COINS JIRA tickets in seconds</p></div>
+    </div>
+    <!-- Tab bar — dashboard tab hidden until user identity confirmed as I053963 -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-create">＋ Create Ticket</button>
+      <button class="tab-btn" id="tab-dashboard" style="display:none">📊 My Dashboard</button>
+    </div>
+
+    <!-- Create Ticket panel -->
+    <div id="create-panel">
+      <p class="sub" style="margin-bottom:24px">Select the type of ticket you'd like to create</p>
+      <div class="type-grid">
+        <button class="type-card increase" id="btn-increase">
+          <span class="icon">📈</span>
+          <span class="label">Cost Increase</span>
+          <span class="desc">Document a new or growing cost that requires approval</span>
+        </button>
+        <button class="type-card savings" id="btn-savings">
+          <span class="icon">💰</span>
+          <span class="label">Cost Savings</span>
+          <span class="desc">Initiative to reduce or optimise existing costs</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dashboard panel (hidden by default) -->
+    <div id="dashboard-panel" style="display:none">
+      <div class="dash-header">
+        <div>
+          <h2 style="margin-bottom:2px">My Dashboard</h2>
+          <p class="sub" style="font-size:.8rem">COINS Cost Increase tickets not yet In Execution</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" id="dash-refresh-btn">🔄 Refresh</button>
+          <button class="btn btn-primary btn-sm" id="dash-ai-btn">✨ Generate AI Insights</button>
+        </div>
+      </div>
+      <div id="dashboard-body">
+        <div class="dash-empty">
+          <p>Click <strong>🔄 Refresh</strong> to load tickets from JIRA.</p>
+        </div>
+      </div>
+    </div>
+
   </div>
-  <div>
-    <label for="token-input">JIRA Personal Access Token</label>
-    <input id="token-input" type="password" placeholder="Paste your token here…" autocomplete="off" />
-    <div id="token-error" style="display:none;margin-top:8px;color:#ef4444;font-size:.82rem;padding:8px 12px;background:#fef2f2;border-radius:8px;border:1px solid #fecaca;"></div>
-  </div>
-  <button id="token-btn">Verify &amp; Start →</button>
-  <p style="font-size:.78rem;color:var(--muted);text-align:center">
-    Get your token at <strong>jira.tools.sap → Profile → Personal Access Tokens</strong>
-  </p>
 </div>
 
-<!-- Chat shell -->
-<div id="chat-shell">
-  <div class="chat-header">
-    <div class="avatar">🤖</div>
-    <div class="chat-header-info">
-      <h2>COINS Agent</h2>
-      <p>AI-powered ticket creation</p>
+<!-- ════════════════════════════════════════════════════════════
+     SCREEN 3 — Cost Increase form
+═════════════════════════════════════════════════════════════ -->
+<div id="form-screen" class="screen">
+  <div class="card" style="padding-bottom:80px">
+
+    <!-- Header -->
+    <div class="form-header">
+      <button class="back-btn" id="form-back-btn" title="Back">←</button>
+      <div>
+        <h2 style="margin-bottom:0">New Cost Increase Ticket</h2>
+        <p class="sub" style="font-size:.78rem">Fill in the details below to create COINS tickets in JIRA</p>
+      </div>
+      <div style="flex:1"></div>
+      <span id="user-greeting" style="font-size:.8rem;color:var(--muted);font-weight:500"></span>
+      <span class="type-pill">📈 Cost Increase</span>
     </div>
-    <div class="header-spacer"></div>
-    <span class="ticket-type-badge" id="type-badge"></span>
-    <button class="logout-btn" id="new-ticket-btn">+ New ticket</button>
-    <button class="logout-btn" id="logout-btn" style="margin-left:6px">Change token</button>
+
+    <!-- Section I: Basic Details -->
+    <div class="form-section" style="margin-top:var(--section-gap)">
+      <div class="section-header">
+        <span class="section-num">I</span>
+        <h3>Basic Details</h3>
+      </div>
+      <div class="section-body">
+
+        <div class="field-wrap">
+          <label for="f-title">Title <span class="req">*</span></label>
+          <input type="text" id="f-title" placeholder="e.g. Splunk Storage Cost Increase Q3 2026" />
+          <div class="field-error" id="err-title">Title is required.</div>
+        </div>
+
+        <div class="field-wrap">
+          <div class="summary-actions">
+            <label for="f-summary" style="margin-bottom:0">Summary — what is leading to this cost increase <span class="req">*</span></label>
+            <button class="btn-ai" id="ai-btn" disabled>
+              <span id="ai-icon">✨</span> Generate with AI
+            </button>
+          </div>
+          <textarea id="f-summary" rows="3" placeholder="Describe what is driving this cost increase…"></textarea>
+          <div class="field-error" id="err-summary">Summary is required.</div>
+        </div>
+
+        <div class="field-wrap">
+          <label for="f-classification">Cost Classification <span class="req">*</span></label>
+          <select id="f-classification">
+            <option value="">— Select —</option>
+            <option>Cost of Cloud (CoC)</option>
+            <option>Cost of R&amp;D (CoR&amp;D)</option>
+            <option>Cost of Sales (CoS)</option>
+          </select>
+          <div class="field-error" id="err-classification">Please select a cost classification.</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-wrap">
+            <label for="f-start">Start Date <span class="req">*</span></label>
+            <input type="date" id="f-start" />
+            <div class="field-error" id="err-start">Start date is required.</div>
+          </div>
+          <div class="field-wrap">
+            <label for="f-end">End Date <span class="req">*</span></label>
+            <input type="date" id="f-end" />
+            <div class="field-error" id="err-end">End date must be after start date.</div>
+          </div>
+        </div>
+
+        <div class="field-wrap">
+          <label for="f-justification">Business Justification — why is this required? <span class="req">*</span></label>
+          <textarea id="f-justification" rows="3" placeholder="Explain the business reason for this cost increase…"></textarea>
+          <div class="field-error" id="err-justification">Business justification is required.</div>
+        </div>
+
+        <div class="field-wrap">
+          <label for="f-impact">Impact if not approved <span class="req">*</span></label>
+          <textarea id="f-impact" rows="2" placeholder="Describe the impact if this is not approved…"></textarea>
+          <div class="field-error" id="err-impact">Impact is required.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section II: Contacts -->
+    <div class="form-section" style="margin-top:var(--section-gap)">
+      <div class="section-header">
+        <span class="section-num">II</span>
+        <h3>Contacts</h3>
+      </div>
+      <div class="section-body">
+        <p class="sub" style="font-size:.8rem">Enter the SAP I-number for each contact (e.g. <strong>I053963</strong> or <strong>D023602</strong>)</p>
+
+        <div class="field-row">
+          <div class="field-wrap">
+            <label for="f-primary">Primary Contact <span class="req">*</span></label>
+            <input type="text" id="f-primary" placeholder="e.g. I053963" autocomplete="off" maxlength="10" style="text-transform:uppercase" />
+            <div class="field-hint">Topic Expert in JIRA</div>
+            <div class="field-error" id="err-primary">Enter a valid I-number (e.g. I053963).</div>
+          </div>
+          <div class="field-wrap">
+            <label for="f-secondary">Secondary Contact <span class="req">*</span></label>
+            <input type="text" id="f-secondary" placeholder="e.g. I867244" autocomplete="off" maxlength="10" style="text-transform:uppercase" />
+            <div class="field-hint">Dev Assigned To in JIRA</div>
+            <div class="field-error" id="err-secondary">Enter a valid I-number (e.g. I053963).</div>
+          </div>
+        </div>
+
+        <div class="field-wrap" style="max-width:48%">
+          <label for="f-pm">Product Manager <span class="req">*</span></label>
+          <input type="text" id="f-pm" placeholder="e.g. I337983" autocomplete="off" maxlength="10" style="text-transform:uppercase" />
+          <div class="field-hint">Product Owner in JIRA</div>
+          <div class="field-error" id="err-pm">Enter a valid I-number (e.g. I053963).</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section III: Cost Details -->
+    <div class="form-section" style="margin-top:var(--section-gap)">
+      <div class="section-header">
+        <span class="section-num">III</span>
+        <h3>Cost Details</h3>
+      </div>
+      <div class="section-body">
+        <p class="sub" style="font-size:.8rem">Select cost types and enter the expected costs. A separate JIRA ticket will be created for each selection.</p>
+
+        <!-- Infrastructure -->
+        <div class="cost-type-row">
+          <div class="cost-type-header" onclick="toggleCost('infra')">
+            <input type="checkbox" id="chk-infra" onchange="toggleCost('infra',this.checked)" onclick="event.stopPropagation()" />
+            <span class="ct-label">🖥️ Infrastructure</span>
+          </div>
+          <div class="cost-type-body" id="body-infra">
+            <label for="cost-infra">Expected Infrastructure Cost <span class="req">*</span></label>
+            <div class="eur-wrap">
+              <span class="eur-prefix">€</span>
+              <input type="number" id="cost-infra" class="eur-input" placeholder="0" min="0" oninput="updateTotal()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Software -->
+        <div class="cost-type-row">
+          <div class="cost-type-header" onclick="toggleCost('software')">
+            <input type="checkbox" id="chk-software" onchange="toggleCost('software',this.checked)" onclick="event.stopPropagation()" />
+            <span class="ct-label">💾 Software</span>
+          </div>
+          <div class="cost-type-body" id="body-software">
+            <label for="cost-software">Expected Software Cost <span class="req">*</span></label>
+            <div class="eur-wrap">
+              <span class="eur-prefix">€</span>
+              <input type="number" id="cost-software" class="eur-input" placeholder="0" min="0" oninput="updateTotal()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Contractors -->
+        <div class="cost-type-row">
+          <div class="cost-type-header" onclick="toggleCost('contractor')">
+            <input type="checkbox" id="chk-contractor" onchange="toggleCost('contractor',this.checked)" onclick="event.stopPropagation()" />
+            <span class="ct-label">👷 Contractors</span>
+          </div>
+          <div class="cost-type-body" id="body-contractor">
+            <label for="cost-contractor">Expected Contractors Cost <span class="req">*</span></label>
+            <div class="eur-wrap">
+              <span class="eur-prefix">€</span>
+              <input type="number" id="cost-contractor" class="eur-input" placeholder="0" min="0" oninput="updateTotal()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-error" id="err-cost" style="font-size:.85rem">Select at least one cost type with a value greater than 0.</div>
+
+        <!-- Total -->
+        <div class="total-row">
+          <span class="label">Total Cost in EUR</span>
+          <span class="amount" id="total-display">€ 0</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Action bar -->
+    <div class="action-bar">
+      <button class="btn btn-outline" id="form-back-btn2">← Back</button>
+      <button class="btn btn-primary" id="preview-btn">Preview COINS Tickets →</button>
+    </div>
+
   </div>
+</div>
 
-  <div id="messages"></div>
+<!-- ════════════════════════════════════════════════════════════
+     SCREEN 4 — Results
+═════════════════════════════════════════════════════════════ -->
+<div id="result-screen" class="screen">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <h2 id="result-heading">Creating Tickets…</h2>
+    </div>
+    <div id="result-body"></div>
+    <button class="btn btn-outline" id="new-ticket-btn" style="display:none;margin-top:20px">+ Create Another Ticket</button>
+  </div>
+</div>
 
-  <div class="input-area">
-    <textarea id="user-input" rows="1" placeholder="Type a message…" disabled></textarea>
-    <button id="send-btn" disabled>&#x27A4;</button>
+<!-- ════════════════════════════════════════════════════════════
+     PREVIEW MODAL
+═════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="preview-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 style="font-size:1rem">Tickets to be Created</h2>
+      <button class="btn btn-outline btn-sm" id="modal-close-btn">✕ Close</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="modal-back-btn">← Back to Edit</button>
+      <button class="btn btn-success" id="modal-create-btn">✅ Create Tickets in JIRA</button>
+    </div>
   </div>
 </div>
 
 <script>
-  // ── State ──
-  let jiraToken   = '';
-  let chatHistory = [];
-  let isStreaming = false;
-  let ticketType  = null; // 'savings' | 'increase'
+// ── State ──────────────────────────────────────────────────────────────────────
+let csrfToken = '';
 
-  // ── Elements ──
-  const tokenScreen  = document.getElementById('token-screen');
-  const chatShell    = document.getElementById('chat-shell');
-  const tokenInput   = document.getElementById('token-input');
-  const tokenBtn     = document.getElementById('token-btn');
-  const tokenError   = document.getElementById('token-error');
-  const logoutBtn    = document.getElementById('logout-btn');
-  const newTicketBtn = document.getElementById('new-ticket-btn');
-  const messagesEl   = document.getElementById('messages');
-  const userInput    = document.getElementById('user-input');
-  const sendBtn      = document.getElementById('send-btn');
-  const typeBadge    = document.getElementById('type-badge');
+// ── CSRF token fetch (required by SAP Approuter for all POST requests) ─────────
+async function fetchCsrfToken() {
+  try {
+    const res = await fetch('/api/status', { headers: { 'x-csrf-token': 'fetch' } });
+    const token = res.headers.get('x-csrf-token');
+    if (token) csrfToken = token;
+  } catch { /* local dev — no CSRF needed */ }
+}
 
-  // ── Token setup ──
-  tokenBtn.addEventListener('click', async () => {
-    const t = tokenInput.value.trim();
-    if (!t) { tokenInput.focus(); return; }
-    tokenBtn.disabled = true;
-    tokenBtn.textContent = 'Verifying…';
-    tokenError.style.display = 'none';
-
-    try {
-      const res  = await fetch('/api/validate-token', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jiraToken: t }),
-      });
-      const data = await res.json();
-      if (data.valid) {
-        jiraToken = t;
-        tokenScreen.style.display = 'none';
-        chatShell.style.display   = 'flex';
-        showTypeSelection();
-      } else {
-        tokenError.textContent    = '⚠️ ' + (data.reason || 'Invalid token.');
-        tokenError.style.display  = 'block';
-        tokenInput.focus();
-      }
-    } catch (e) {
-      tokenError.textContent   = '⚠️ Could not reach server: ' + e.message;
-      tokenError.style.display = 'block';
-    } finally {
-      tokenBtn.disabled    = false;
-      tokenBtn.textContent = 'Verify & Start →';
-    }
+// POST helper that always includes the CSRF token
+async function post(url, body) {
+  const res = await fetch(url, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
+    body:    JSON.stringify(body),
   });
-  tokenInput.addEventListener('keydown', e => { if (e.key === 'Enter') tokenBtn.click(); });
-
-  logoutBtn.addEventListener('click', () => {
-    jiraToken = ''; chatHistory = []; ticketType = null;
-    tokenInput.value = ''; messagesEl.innerHTML = '';
-    hideBadge();
-    disableInput();
-    chatShell.style.display   = 'none';
-    tokenScreen.style.display = 'flex';
-  });
-
-  newTicketBtn.addEventListener('click', () => {
-    chatHistory = []; ticketType = null;
-    messagesEl.innerHTML = '';
-    hideBadge();
-    disableInput();
-    showTypeSelection();
-  });
-
-  // ── Textarea auto-resize ──
-  userInput.addEventListener('input', () => {
-    userInput.style.height = 'auto';
-    userInput.style.height = Math.min(userInput.scrollHeight, 130) + 'px';
-  });
-  userInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
-  });
-  sendBtn.addEventListener('click', send);
-
-  // ── Type selection card ──
-  function showTypeSelection() {
-    const card = document.createElement('div');
-    card.className = 'type-select-card';
-    card.id = 'type-select';
-    card.innerHTML = `
-      <p>What type of COINS ticket would you like to create?</p>
-      <div class="type-btns">
-        <button class="type-btn savings" data-type="savings">
-          <span class="icon">💰</span>
-          <span class="label">Cost Savings</span>
-          <span class="desc">Initiative — reduce or optimise existing costs</span>
-        </button>
-        <button class="type-btn increase" data-type="increase">
-          <span class="icon">📈</span>
-          <span class="label">Cost Increase</span>
-          <span class="desc">Debt — document a new or growing cost</span>
-        </button>
-      </div>
-    `;
-    messagesEl.appendChild(card);
-    scrollBottom();
-
-    card.querySelectorAll('.type-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const type = btn.dataset.type;
-        card.remove();
-        selectType(type);
-      });
+  // If CSRF token expired, re-fetch and retry once
+  if (res.status === 403) {
+    await fetchCsrfToken();
+    return fetch(url, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
+      body:    JSON.stringify(body),
     });
   }
+  return res;
+}
 
-  function selectType(type) {
-    ticketType = type;
+// ── Load user identity from server (injected by SAP Approuter on BTP) ─────────
+const MANAGER_ID = 'I053963';
+async function loadUser() {
+  try {
+    const res  = await fetch('/api/me');
+    const data = await res.json();
+    if (data.name && data.name !== 'unknown') {
+      document.getElementById('user-greeting').textContent = `👤 ${data.name}`;
+    }
+    // Show dashboard tab only for the manager
+    if (data.userId && data.userId.toUpperCase() === MANAGER_ID) {
+      document.getElementById('tab-dashboard').style.display = 'inline-block';
+    }
+  } catch { /* local dev without approuter — greeting stays empty */ }
+}
 
-    // Show badge
-    typeBadge.textContent = type === 'savings' ? '💰 Cost Savings' : '📈 Cost Increase';
-    typeBadge.className   = `ticket-type-badge ${type}`;
-    typeBadge.style.display = 'inline-flex';
+// Fetch CSRF token and user identity on page load
+fetchCsrfToken();
+loadUser();
 
-    // Show user choice as a bubble
-    const label = type === 'savings' ? 'Cost Savings' : 'Cost Increase';
-    appendUserMsg(label);
+// ── Utilities ──────────────────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
 
-    const issueType = type === 'savings' ? 'Initiative' : 'Debt';
-    const kickoff   = `The user selected ticket type: ${issueType} (${label}). Start collecting the fields one at a time.`;
-    chatHistory.push({ role: 'user', content: kickoff });
+function fmtEur(n) {
+  if (!n || isNaN(n)) return '€ 0';
+  return '€ ' + Number(n).toLocaleString('de-DE');
+}
 
-    enableInput();
-    streamResponse();
+function showToast(msg, duration = 3000) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), duration);
+}
+
+function showErr(id, show = true) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = show ? 'block' : 'none';
+}
+
+function markField(inputId, hasError) {
+  const el = document.getElementById(inputId);
+  if (el) el.classList.toggle('error', hasError);
+}
+
+// ── Screen 1: Type selection ───────────────────────────────────────────────────
+document.getElementById('btn-increase').addEventListener('click', () => show('form-screen'));
+document.getElementById('btn-savings').addEventListener('click', () => showToast('💰 Cost Savings tickets — coming soon!'));
+
+// ── Tab navigation ─────────────────────────────────────────────────────────────
+document.getElementById('tab-create').addEventListener('click', () => {
+  document.getElementById('tab-create').classList.add('active');
+  document.getElementById('tab-dashboard').classList.remove('active');
+  document.getElementById('create-panel').style.display = '';
+  document.getElementById('dashboard-panel').style.display = 'none';
+});
+
+document.getElementById('tab-dashboard').addEventListener('click', () => {
+  document.getElementById('tab-dashboard').classList.add('active');
+  document.getElementById('tab-create').classList.remove('active');
+  document.getElementById('create-panel').style.display = 'none';
+  document.getElementById('dashboard-panel').style.display = '';
+});
+
+document.getElementById('dash-refresh-btn').addEventListener('click', loadDashboard);
+document.getElementById('dash-ai-btn').addEventListener('click', runDashboardAI);
+
+// ── Dashboard state ────────────────────────────────────────────────────────────
+let dashTickets = [];
+
+const STATUS_ORDER = [
+  'FinOps Analysis',
+  'Program Management Review and Planning',
+  'Architect Review',
+  'Backlog',
+];
+
+function daysSince(dateStr) {
+  const d = Math.floor((Date.now() - new Date(dateStr)) / 86400000);
+  return d === 0 ? 'today' : d === 1 ? '1d ago' : `${d}d ago`;
+}
+
+async function loadDashboard() {
+  const body = document.getElementById('dashboard-body');
+  body.innerHTML = `<div class="dash-loading"><div class="spinner-lg" style="border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;width:32px;height:32px;margin:0 auto 12px"></div><p>Loading tickets…</p></div>`;
+
+  try {
+    const res  = await fetch('/api/dashboard');
+    const data = await res.json();
+    if (!res.ok) {
+      const msg = res.status === 429
+        ? '⏳ JIRA rate limit active. Stop all requests, wait 30 minutes, then click Refresh once.'
+        : `⚠️ ${data.error}`;
+      body.innerHTML = `<div class="dash-empty">${escHtml(msg)}</div>`;
+      return;
+    }
+
+    dashTickets = data.tickets || [];
+    if (!dashTickets.length) { body.innerHTML = `<div class="dash-empty">No tickets found outside "In Execution".</div>`; return; }
+
+    renderDashboard();
+  } catch (e) {
+    body.innerHTML = `<div class="dash-empty">⚠️ ${escHtml(e.message)}</div>`;
+  }
+}
+
+function renderDashboard(insights = {}) {
+  const body = document.getElementById('dashboard-body');
+
+  // Group by status
+  const groups = {};
+  dashTickets.forEach(t => {
+    if (!groups[t.status]) groups[t.status] = [];
+    groups[t.status].push(t);
+  });
+
+  // Sort statuses: known order first, then alphabetical
+  const statuses = Object.keys(groups).sort((a, b) => {
+    const ai = STATUS_ORDER.indexOf(a), bi = STATUS_ORDER.indexOf(b);
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return a.localeCompare(b);
+  });
+
+  body.innerHTML = statuses.map(status => {
+    const tickets = groups[status];
+    const cards   = tickets.map(t => renderTicketCard(t, insights[t.key])).join('');
+    return `
+      <div class="status-group">
+        <div class="status-group-title">
+          ${escHtml(status)} <span class="count">${tickets.length}</span>
+        </div>
+        ${cards}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTicketCard(t, insight) {
+  const lastComment = t.comments.length
+    ? t.comments[t.comments.length - 1]
+    : null;
+
+  const insightHtml = insight ? `
+    <div class="insight-box">
+      <div class="insight-label">💡 AI Insight</div>
+      ${escHtml(insight.insight)}
+    </div>
+    <div class="action-row">
+      <span class="action-icon">💬</span>
+      <span class="action-text">${escHtml(insight.suggestedComment)}</span>
+      <button class="action-btn comment-btn" onclick="executeAction('${t.key}','comment',${JSON.stringify(insight.suggestedComment)},this)">Post Comment</button>
+    </div>
+    ${insight.suggestedStatus ? `
+    <div class="action-row">
+      <span class="action-icon">🔄</span>
+      <span class="action-text">${escHtml(insight.suggestedStatusLabel || 'Move to ' + insight.suggestedStatus)}</span>
+      <button class="action-btn status-btn" onclick="executeAction('${t.key}','transition',${JSON.stringify(insight.suggestedStatus)},this)">${escHtml(insight.suggestedStatusLabel || 'Apply')}</button>
+    </div>` : ''}
+  ` : '';
+
+  const lastCommentHtml = lastComment ? `
+    <div class="last-comment">
+      <strong>${escHtml(lastComment.author)}</strong> · ${daysSince(lastComment.created)} — ${escHtml(lastComment.body.slice(0, 120))}${lastComment.body.length > 120 ? '…' : ''}
+    </div>` : '';
+
+  return `
+    <div class="ticket-card-dash">
+      <div class="ticket-header">
+        <a class="ticket-key" href="https://jira.tools.sap/browse/${t.key}" target="_blank" rel="noopener">${t.key}</a>
+        <span class="ticket-summary">${escHtml(t.summary)}</span>
+        ${t.totalCost ? `<span class="ticket-cost">€ ${Number(t.totalCost).toLocaleString('de-DE')}</span>` : ''}
+        <span class="ticket-date">${daysSince(t.created)}</span>
+      </div>
+      ${(insightHtml || lastCommentHtml) ? `<div class="ticket-body">${insightHtml}${lastCommentHtml}</div>` : ''}
+    </div>`;
+}
+
+async function runDashboardAI() {
+  if (!dashTickets.length) return;
+  const aiBtn = document.getElementById('dash-ai-btn');
+  aiBtn.disabled = true;
+  aiBtn.textContent = '✨ Analysing…';
+
+  try {
+    const res  = await post('/api/dashboard/analyse', { tickets: dashTickets });
+    const data = await res.json();
+    if (!res.ok) { showToast('⚠️ ' + (data.error || 'AI analysis failed')); return; }
+
+    // Build a key→insight map
+    const insightMap = {};
+    (data.insights || []).forEach(i => { insightMap[i.key] = i; });
+    renderDashboard(insightMap);
+    showToast('✅ AI insights generated!');
+  } catch (e) {
+    showToast('⚠️ AI error: ' + e.message);
+  } finally {
+    aiBtn.disabled = false;
+    aiBtn.textContent = '✨ Generate AI Insights';
+  }
+}
+
+async function executeAction(key, actionType, value, btn) {
+  btn.disabled = true;
+  btn.textContent = '…';
+  try {
+    const res  = await post('/api/dashboard/action', { key, actionType, value });
+    const data = await res.json();
+    if (data.ok) {
+      btn.textContent = '✓ Done';
+      btn.classList.add('done');
+    } else {
+      btn.disabled = false;
+      btn.textContent = actionType === 'comment' ? 'Post Comment' : 'Apply';
+      showToast('⚠️ ' + (data.error || 'Action failed'));
+    }
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = actionType === 'comment' ? 'Post Comment' : 'Apply';
+    showToast('⚠️ ' + e.message);
+  }
+}
+
+document.getElementById('form-back-btn').addEventListener('click', () => show('type-screen'));
+document.getElementById('form-back-btn2').addEventListener('click', () => show('type-screen'));
+
+// ── AI Summary generation ──────────────────────────────────────────────────────
+const titleInput   = document.getElementById('f-title');
+const summaryInput = document.getElementById('f-summary');
+const aiBtn        = document.getElementById('ai-btn');
+const aiIcon       = document.getElementById('ai-icon');
+
+titleInput.addEventListener('input', () => {
+  aiBtn.disabled = titleInput.value.trim().length < 3;
+});
+
+aiBtn.addEventListener('click', async () => {
+  const title = titleInput.value.trim();
+  if (!title) return;
+  aiBtn.disabled = true;
+  aiIcon.outerHTML = '<span class="spinner" id="ai-icon"></span>';
+  try {
+    const res  = await post('/api/generate-summary', { title });
+    const data = await res.json();
+    if (data.summary) {
+      summaryInput.value = data.summary;
+      summaryInput.dispatchEvent(new Event('input'));
+    } else {
+      showToast('⚠️ Could not generate summary. Please write it manually.');
+    }
+  } catch (e) {
+    showToast('⚠️ AI generation failed: ' + e.message);
+  } finally {
+    aiBtn.disabled = false;
+    document.getElementById('ai-icon').outerHTML = '<span id="ai-icon">✨</span>';
+  }
+});
+
+// ── Cost toggles ───────────────────────────────────────────────────────────────
+function toggleCost(key, checked) {
+  const chk  = document.getElementById(`chk-${key}`);
+  const body = document.getElementById(`body-${key}`);
+  if (checked === undefined) checked = !chk.checked;
+  chk.checked = checked;
+  body.classList.toggle('open', checked);
+  if (!checked) {
+    const inp = document.getElementById(`cost-${key}`);
+    if (inp) inp.value = '';
+  }
+  updateTotal();
+}
+
+function updateTotal() {
+  const vals = ['infra', 'software', 'contractor'].map(k => {
+    const chk = document.getElementById(`chk-${k}`);
+    const inp = document.getElementById(`cost-${k}`);
+    return (chk?.checked && inp?.value) ? parseFloat(inp.value) || 0 : 0;
+  });
+  const total = vals.reduce((a, b) => a + b, 0);
+  document.getElementById('total-display').textContent = fmtEur(total);
+}
+
+// ── Validation ─────────────────────────────────────────────────────────────────
+const INUMBER_RE = /^[ID]\d{5,7}$/i;
+
+function validate() {
+  let ok = true;
+
+  const required = [
+    ['f-title',          'err-title'],
+    ['f-summary',        'err-summary'],
+    ['f-classification', 'err-classification'],
+    ['f-start',          'err-start'],
+    ['f-justification',  'err-justification'],
+    ['f-impact',         'err-impact'],
+  ];
+
+  for (const [fid, eid] of required) {
+    const el = document.getElementById(fid);
+    const empty = !el.value.trim();
+    showErr(eid, empty);
+    markField(fid, empty);
+    if (empty) ok = false;
   }
 
-  // ── Send user message ──
-  async function send() {
-    const text = userInput.value.trim();
-    if (!text || isStreaming) return;
-    userInput.value = '';
-    userInput.style.height = 'auto';
-    appendUserMsg(text);
-    chatHistory.push({ role: 'user', content: text });
-    await streamResponse();
+  // End date after start date
+  const start = document.getElementById('f-start').value;
+  const end   = document.getElementById('f-end').value;
+  const endErr = !end || (start && end && end <= start);
+  showErr('err-end', endErr);
+  markField('f-end', endErr);
+  if (endErr) ok = false;
+
+  // Contacts — validate I-number format
+  for (const fid of ['f-primary', 'f-secondary', 'f-pm']) {
+    const key  = fid.replace('f-', 'err-');
+    const val  = document.getElementById(fid).value.trim();
+    const bad  = !INUMBER_RE.test(val);
+    showErr(key, bad);
+    markField(fid, bad);
+    if (bad) ok = false;
   }
 
-  // ── Stream from backend ──
-  async function streamResponse() {
-    isStreaming = true;
-    disableInput();
+  // At least one cost type checked with value > 0
+  const costOk = ['infra','software','contractor'].some(k => {
+    const chk = document.getElementById(`chk-${k}`);
+    const inp = document.getElementById(`cost-${k}`);
+    return chk?.checked && parseFloat(inp?.value) > 0;
+  });
+  showErr('err-cost', !costOk);
+  if (!costOk) ok = false;
 
-    const typingId = appendTyping();
-    let botBubble = null;
-    let botText   = '';
+  return ok;
+}
 
-    try {
-      const res = await fetch('/api/chat', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: chatHistory, jiraToken }),
-      });
+// ── Preview ────────────────────────────────────────────────────────────────────
+document.getElementById('preview-btn').addEventListener('click', () => {
+  if (!validate()) {
+    const firstErr = document.querySelector('.field-error[style*="block"], .error');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('⚠️ Please fill in all required fields.');
+    return;
+  }
 
-      if (!res.ok) {
-        removeEl(typingId);
-        appendBotMsg('⚠️ Server error: ' + res.statusText);
-        return;
-      }
+  const title          = document.getElementById('f-title').value.trim();
+  const classification = document.getElementById('f-classification').value;
+  const start          = document.getElementById('f-start').value;
+  const end            = document.getElementById('f-end').value;
+  const primaryName    = document.getElementById('f-primary').value.trim().toUpperCase();
+  const secondaryName  = document.getElementById('f-secondary').value.trim().toUpperCase();
+  const pmName         = document.getElementById('f-pm').value.trim().toUpperCase();
 
-      const reader  = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer    = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop();
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          const payload = JSON.parse(line.slice(6));
-
-          if (payload.type === 'delta') {
-            if (!botBubble) { removeEl(typingId); botBubble = appendBotBubble(); }
-            botText += payload.text;
-            const visible = botText.replace(/<CREATE_TICKET>[\s\S]*?<\/CREATE_TICKET>/g, '').trim();
-            botBubble.innerHTML = renderMarkdown(visible);
-            scrollBottom();
-          }
-          if (payload.type === 'status')         appendStatus(payload.text);
-          if (payload.type === 'ticket_created') appendTicketCard(payload);
-          if (payload.type === 'ticket_error')   appendErrorCard('Failed to create ticket: ' + payload.error);
-          if (payload.type === 'error')          { removeEl(typingId); appendBotMsg('⚠️ ' + payload.error); }
-        }
-      }
-
-      const cleanText = botText.replace(/<CREATE_TICKET>[\s\S]*?<\/CREATE_TICKET>/g, '').trim();
-      if (cleanText) chatHistory.push({ role: 'assistant', content: cleanText });
-
-    } catch (err) {
-      removeEl(typingId);
-      appendBotMsg('⚠️ Connection error: ' + err.message);
-    } finally {
-      isStreaming = false;
-      enableInput();
-      userInput.focus();
+  const tickets = [];
+  const costMap = { infra: 'Infrastructure', software: 'Software', contractor: 'Contractors' };
+  for (const [k, label] of Object.entries(costMap)) {
+    const chk = document.getElementById(`chk-${k}`);
+    const inp = document.getElementById(`cost-${k}`);
+    if (chk?.checked && parseFloat(inp?.value) > 0) {
+      tickets.push({ label, cost: parseFloat(inp.value) });
     }
   }
 
-  // ── DOM helpers ──
-  function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
-  function enableInput()  { userInput.disabled = false; sendBtn.disabled = false; }
-  function disableInput() { sendBtn.disabled = true; }
-  function hideBadge()    { typeBadge.style.display = 'none'; typeBadge.textContent = ''; }
+  const body = document.getElementById('modal-body');
+  body.innerHTML = tickets.map((t, i) => `
+    <div class="preview-card">
+      <div class="pc-num">Ticket ${i+1} of ${tickets.length}</div>
+      <div class="pc-title">${escHtml(title)} - ${escHtml(t.label)} Cost</div>
+      <div class="pc-row"><span class="pc-label">Type</span><span class="pc-val">${escHtml(t.label)}</span></div>
+      <div class="pc-row"><span class="pc-label">Classification</span><span class="pc-val">${escHtml(classification)}</span></div>
+      <div class="pc-row"><span class="pc-label">Dates</span><span class="pc-val">${start} → ${end}</span></div>
+      <div class="pc-row"><span class="pc-label">Contacts</span><span class="pc-val">${escHtml(primaryName)} / ${escHtml(secondaryName)} / ${escHtml(pmName)}</span></div>
+      <div class="pc-row"><span class="pc-label">Cost</span><span class="pc-cost">${fmtEur(t.cost)}</span></div>
+    </div>
+  `).join('');
 
-  function appendUserMsg(text) {
-    const row = document.createElement('div');
-    row.className = 'msg-row user';
-    row.innerHTML = `<div class="msg-avatar">👤</div><div class="bubble">${escHtml(text)}</div>`;
-    messagesEl.appendChild(row);
-    scrollBottom();
+  document.getElementById('preview-modal').classList.add('open');
+});
+
+document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+document.getElementById('modal-back-btn').addEventListener('click',  closeModal);
+document.getElementById('preview-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('preview-modal')) closeModal();
+});
+function closeModal() { document.getElementById('preview-modal').classList.remove('open'); }
+
+// ── Create tickets ─────────────────────────────────────────────────────────────
+document.getElementById('modal-create-btn').addEventListener('click', async () => {
+  closeModal();
+  show('result-screen');
+  document.getElementById('result-heading').textContent = 'Creating Tickets…';
+  document.getElementById('new-ticket-btn').style.display = 'none';
+
+  const body = document.getElementById('result-body');
+  // Live status line + results accumulate below it
+  body.innerHTML = `
+    <div id="status-line" style="display:flex;align-items:center;gap:10px;padding:12px 0;color:var(--muted);font-size:.9rem">
+      <div class="spinner-lg" style="width:20px;height:20px;border-width:2px;flex-shrink:0"></div>
+      <span id="status-text">Connecting to JIRA…</span>
+    </div>
+    <div id="ticket-results"></div>
+  `;
+
+  const form = {
+    title:              document.getElementById('f-title').value.trim(),
+    summary:            document.getElementById('f-summary').value.trim(),
+    costClassification: document.getElementById('f-classification').value,
+    startDate:          document.getElementById('f-start').value,
+    endDate:            document.getElementById('f-end').value,
+    businessJustification: document.getElementById('f-justification').value.trim(),
+    impact:             document.getElementById('f-impact').value.trim(),
+    primaryContact:     document.getElementById('f-primary').value.trim().toUpperCase(),
+    secondaryContact:   document.getElementById('f-secondary').value.trim().toUpperCase(),
+    productManager:     document.getElementById('f-pm').value.trim().toUpperCase(),
+    infraChecked:       document.getElementById('chk-infra').checked,
+    softwareChecked:    document.getElementById('chk-software').checked,
+    contractorChecked:  document.getElementById('chk-contractor').checked,
+    infraCost:          parseFloat(document.getElementById('cost-infra').value)      || 0,
+    softwareCost:       parseFloat(document.getElementById('cost-software').value)   || 0,
+    contractorCost:     parseFloat(document.getElementById('cost-contractor').value) || 0,
+  };
+
+  const statusText    = () => document.getElementById('status-text');
+  const statusLine    = () => document.getElementById('status-line');
+  const ticketResults = () => document.getElementById('ticket-results');
+
+  try {
+    const res  = await post('/api/create-tickets', { form });
+    const data = await res.json().catch(() => ({ error: `Server error (HTTP ${res.status})` }));
+
+    statusLine().remove();
+
+    if (!res.ok || data.error) {
+      ticketResults().insertAdjacentHTML('beforeend',
+        `<div class="result-card err"><div class="rc-title">Error</div><div class="rc-err">${escHtml(data.error || 'Unknown error')}</div></div>`
+      );
+      document.getElementById('result-heading').textContent = 'Error';
+      document.getElementById('new-ticket-btn').style.display = 'inline-flex';
+      return;
+    }
+
+    const results = data.results || [];
+    const okCount  = results.filter(r => r.ok).length;
+    const errCount = results.filter(r => !r.ok).length;
+
+    document.getElementById('result-heading').textContent =
+      errCount === 0 ? '🎉 Tickets Created!' :
+      okCount  === 0 ? 'Failed to Create Tickets' : 'Partially Created';
+
+    results.forEach(r => {
+      if (r.ok) {
+        ticketResults().insertAdjacentHTML('beforeend', `
+          <div class="result-card ok" style="margin-bottom:10px">
+            <div class="rc-title">✅ Created</div>
+            <div class="rc-summary">${escHtml(r.summary)}</div>
+            <a href="${escHtml(r.url)}" target="_blank" rel="noopener">🔗 Open ${escHtml(r.key)} in JIRA</a>
+          </div>
+        `);
+      } else {
+        ticketResults().insertAdjacentHTML('beforeend', `
+          <div class="result-card err" style="margin-bottom:10px">
+            <div class="rc-title">✗ Failed</div>
+            <div class="rc-summary">${escHtml(r.summary)}</div>
+            <div class="rc-err">${escHtml(typeof r.error === 'object' ? JSON.stringify(r.error) : r.error)}</div>
+          </div>
+        `);
+      }
+    });
+
+    document.getElementById('new-ticket-btn').style.display = 'inline-flex';
+  } catch (e) {
+    statusLine().remove();
+    ticketResults().insertAdjacentHTML('beforeend',
+      `<div class="result-card err"><div class="rc-title">Error</div><div class="rc-err">${escHtml(e.message)}</div></div>`
+    );
+    document.getElementById('result-heading').textContent = 'Error';
+    document.getElementById('new-ticket-btn').style.display = 'inline-flex';
   }
+});
 
-  function appendBotMsg(text) {
-    const row = document.createElement('div');
-    row.className = 'msg-row bot';
-    row.innerHTML = `<div class="msg-avatar">🤖</div><div class="bubble">${renderMarkdown(text)}</div>`;
-    messagesEl.appendChild(row);
-    scrollBottom();
+// ── New ticket ─────────────────────────────────────────────────────────────────
+document.getElementById('new-ticket-btn').addEventListener('click', resetForm);
+
+function resetForm() {
+  ['f-title','f-summary','f-justification','f-impact','f-primary','f-secondary','f-pm'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('f-classification').value = '';
+  document.getElementById('f-start').value = '';
+  document.getElementById('f-end').value = '';
+  for (const k of ['infra','software','contractor']) {
+    document.getElementById(`chk-${k}`).checked = false;
+    document.getElementById(`body-${k}`).classList.remove('open');
+    document.getElementById(`cost-${k}`).value = '';
   }
+  updateTotal();
+  document.querySelectorAll('.field-error').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+  aiBtn.disabled = true;
+  show('type-screen');
+}
 
-  function appendBotBubble() {
-    const row = document.createElement('div');
-    row.className = 'msg-row bot';
-    const bubble = document.createElement('div');
-    bubble.className = 'bubble';
-    row.innerHTML = `<div class="msg-avatar">🤖</div>`;
-    row.appendChild(bubble);
-    messagesEl.appendChild(row);
-    scrollBottom();
-    return bubble;
-  }
-
-  function appendTyping() {
-    const id  = 'typing-' + Date.now();
-    const row = document.createElement('div');
-    row.id = id; row.className = 'msg-row bot';
-    row.innerHTML = `<div class="msg-avatar">🤖</div><div class="bubble" style="padding:8px 12px"><div class="typing"><span></span><span></span><span></span></div></div>`;
-    messagesEl.appendChild(row);
-    scrollBottom();
-    return id;
-  }
-
-  function appendStatus(text) {
-    const el = document.createElement('div');
-    el.className = 'status-msg';
-    el.textContent = text;
-    messagesEl.appendChild(el);
-    scrollBottom();
-  }
-
-  function appendTicketCard({ key, url, summary }) {
-    const card = document.createElement('div');
-    card.className = 'ticket-card';
-    card.innerHTML = `
-      <div class="tc-title">✅ Ticket Created!</div>
-      <div class="tc-summary">${escHtml(summary)}</div>
-      <a href="${escHtml(url)}" target="_blank" rel="noopener">🔗 Open ${escHtml(key)} in JIRA</a>
-    `;
-    messagesEl.appendChild(card);
-    scrollBottom();
-    setTimeout(() => appendBotMsg(`**${key}** has been created! 🎉\n\nWould you like to create another ticket?`), 400);
-  }
-
-  function appendErrorCard(msg) {
-    const card = document.createElement('div');
-    card.className = 'error-card';
-    card.textContent = '⚠️ ' + msg;
-    messagesEl.appendChild(card);
-    scrollBottom();
-  }
-
-  function removeEl(id) { document.getElementById(id)?.remove(); }
-
-  function escHtml(s) {
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
-  function renderMarkdown(text) {
-    return escHtml(text)
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.+?)\*/g,     '<em>$1</em>')
-      .replace(/`(.+?)`/g,       '<code>$1</code>');
-  }
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s ?? '').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,15 @@
+{
+  "name": "coins-agent-approuter",
+  "version": "1.0.0",
+  "description": "Approuter for COINS Agent — handles SAP SSO via XSUAA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@sap/approuter": "*"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

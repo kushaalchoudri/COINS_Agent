@@ -1,0 +1,13 @@
+---
+# API backend
+applications:
+  - name: coins-agent-api
+    memory: 256M
+    disk_quota: 512M
+    instances: 1
+    buildpacks:
+      - nodejs_buildpack
+    path: .
+    command: node server.js
+    routes:
+      - route: coins-agent-api-svc.cfapps.eu01-canary.hana.ondemand.com

@@ -9,89 +9,23 @@ const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
 
-const JIRA_BASE = 'jira.tools.sap';
-const PROJECT   = 'COINS';
+const JIRA_BASE  = 'jira.tools.sap';
+const PROJECT    = 'COINS';
+const JIRA_ADMIN = 'jira-admin';
+const DEBT_TYPE  = '14800';
 
-// Auto-filled hidden fields (jira-admin as per the spec)
-const JIRA_ADMIN      = 'jira-admin';
-const JIRA_ADMIN_LIST = [JIRA_ADMIN];
-
-// ─── System prompt ────────────────────────────────────────────────────────────
-const SYSTEM_PROMPT = `You are a COINS JIRA ticket creation assistant. You have ONE job: collect ticket fields and submit them.
-
-STRICT RULES:
-- Only help with creating COINS JIRA tickets. Nothing else.
-- If asked anything unrelated, respond: "I can only help you create COINS JIRA tickets. Would you like to create one?"
-- Never ask for file paths, code, or anything outside ticket fields.
-
-The user has already selected the ticket type via a button click — it will be passed as the first message.
-
-FIELD DEFINITIONS by ticket type:
-
-For COST SAVINGS (Initiative):
-  1. Cost Increase Summary — short title describing the saving
-  2. Classification — dropdown: Infrastructure | Software | Contractors
-  3. Cost Category — dropdown: Cost of Cloud (CoC) | Cost of R&D (CoR&D) | Cost of Sales (CoS)
-  4. Cost Start Date — YYYY-MM-DD
-  5. Cost End Date — YYYY-MM-DD
-  6. Business Justification & Impact — detailed description and business impact
-  7. Total Costs in Euros — numeric amount (e.g. 50000)
-  8. Primary Contact — I-number of topic expert (e.g. I053963)
-  9. Secondary Contact — I-number of dev assigned to
-  10. Product Manager — I-number of product owner
-
-For COST INCREASE (Debt):
-  1. Cost Increase Summary — short title describing the increase
-  2. Classification — dropdown: Infrastructure | Software | Contractors
-  3. Cost Category — dropdown: Cost of Cloud (CoC) | Cost of R&D (CoR&D) | Cost of Sales (CoS)
-  4. Cost Start Date — YYYY-MM-DD
-  5. Cost End Date — YYYY-MM-DD
-  6. Business Justification & Impact — detailed description and business impact
-  7. Total Costs in Euros — numeric amount (e.g. 50000)
-  8. Primary Contact — I-number of topic expert (e.g. I053963)
-  9. Secondary Contact — I-number of dev assigned to
-  10. Product Manager — I-number of product owner
-
-ASK FOR ONE FIELD AT A TIME. After each answer move to the next field.
-For dropdown fields, always show the options clearly as a numbered list.
-For I-number fields, remind the user of the format (e.g. I053963).
-For date fields, remind the user of the format (YYYY-MM-DD).
-
-When all 10 fields are collected, show a clean summary table and ask: "Shall I create this ticket now?"
-
-When the user confirms (yes/sure/create/go ahead), emit ONLY this block:
-<CREATE_TICKET>
-{
-  "issueType": "Initiative" or "Debt",
-  "summary": "...",
-  "classification": "Infrastructure" or "Software" or "Contractors",
-  "costCategory": "Cost of Cloud (CoC)" or "Cost of R&D (CoR&D)" or "Cost of Sales (CoS)",
-  "startDate": "YYYY-MM-DD",
-  "endDate": "YYYY-MM-DD",
-  "businessJustification": "...",
-  "totalCostsEuros": 50000,
-  "primaryContact": "I-number",
-  "secondaryContact": "I-number",
-  "productManager": "I-number"
-}
-</CREATE_TICKET>`;
-
-// ─── JIRA helpers ─────────────────────────────────────────────────────────────
-function jiraRequest(method, path, body, token, timeoutMs = 8000) {
+// ─── JIRA REST helpers ────────────────────────────────────────────────────────
+function jiraRequest(method, path, body, token, timeoutMs = 20000) {
   return new Promise((resolve, reject) => {
     const data = body ? JSON.stringify(body) : null;
-    const options = {
-      hostname: JIRA_BASE,
-      path,
-      method,
+    const req = https.request({
+      hostname: JIRA_BASE, path, method,
       headers: {
-        'Content-Type':  'application/json',
-        'Accept':        'application/json',
+        'Content-Type': 'application/json', 'Accept': 'application/json',
         'Authorization': `Bearer ${token}`,
         ...(data ? { 'Content-Length': Buffer.byteLength(data) } : {}),
       },
-    };
-    const req = https.request(options, res => {
+    }, res => {
       let raw = '';
       res.on('data', c => raw += c);
       res.on('end', () => {
@@ -106,140 +40,205 @@ function jiraRequest(method, path, body, token, timeoutMs = 8000) {
   });
 }
 
-async function resolveUser(inumber, token) {
+// ─── User identity (decoded from XSUAA JWT forwarded by approuter) ────────────
+function decodeJwtPayload(req) {
   try {
-    const r = await jiraRequest('GET', `/rest/api/2/user?username=${encodeURIComponent(inumber)}`, null, token);
-    if (r.status === 200 && r.body?.displayName) return r.body.displayName;
-  } catch { /* ignore */ }
-  return null;
+    const auth = req.headers['authorization'] || '';
+    if (!auth.startsWith('Bearer ')) return null;
+    const payload = auth.slice(7).split('.')[1];
+    if (!payload) return null;
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch { return null; }
 }
 
-function buildJiraPayload(data) {
-  // Issue type mapping: Cost Savings → Initiative (12300), Cost Increase → Debt (14800)
-  const ISSUE_TYPE_IDS = { Initiative: '12300', Debt: '14800' };
+function getUser(req) {
+  const jwt = decodeJwtPayload(req);
+  if (jwt) {
+    if (jwt.given_name && jwt.family_name) return `${jwt.given_name} ${jwt.family_name}`;
+    if (jwt.user_name) return jwt.user_name;
+  }
+  return req.headers['x-approuter-user-name'] || req.headers['x-user-name'] || 'unknown';
+}
 
+function getUserId(req) {
+  const jwt = decodeJwtPayload(req);
+  if (jwt) {
+    if (jwt.user_uuid) return jwt.user_uuid;
+    if (jwt.user_name) return jwt.user_name;
+  }
+  return req.headers['x-approuter-user-id'] || req.headers['x-user-id'] || getUser(req);
+}
+
+// Service account PAT for JIRA API calls
+function getJiraToken() { return process.env.JIRA_TOKEN || ''; }
+
+// ─── Build JIRA issue payload ─────────────────────────────────────────────────
+function buildIssueFields({ title, costType, cost, form, reporterINumber }) {
   const fields = {
-    project:   { key: PROJECT },
-    issuetype: { id: ISSUE_TYPE_IDS[data.issueType] },
-
-    // Cost Details
-    summary:           data.summary,                          // Summary
-    customfield_25741: { value: data.classification },        // Type (Classification)
-    customfield_37740: { value: data.costCategory },          // Deployment Type (Cost Category)
-    customfield_17144: data.startDate,                        // Start Date
-    customfield_22460: data.endDate,                          // End Date
-    description:       data.businessJustification,            // Description (Business Justification)
-    customfield_22043: String(data.totalCostsEuros ?? ''),    // Expected Effort field → Total Costs in Euros
-
-    // People
-    customfield_10251: { name: data.primaryContact },         // Topic Expert → Primary Contact
-    customfield_10850: { name: data.secondaryContact },       // Dev Assigned To → Secondary Contact
-    customfield_23240: { name: data.productManager },         // Product Owner → Product Manager
-
-    // Hidden / auto-filled (jira-admin as per spec)
-    customfield_23440: { name: JIRA_ADMIN },                  // Project Manager — Do Not Show
-    customfield_10100: JIRA_ADMIN_LIST.map(e => ({ name: e })), // Expert(s) — Do Not Show
+    project:           { key: PROJECT },
+    issuetype:         { id: DEBT_TYPE },
+    summary:           `${title} - ${costType} Cost`,
+    description:       `${form.summary}\n\nBusiness Justification:\n${form.businessJustification}`,
+    customfield_37740: { value: form.costClassification },
+    customfield_17144: form.startDate,
+    customfield_22460: form.endDate,
+    customfield_22955: form.impact,
+    customfield_10251: { name: form.primaryContact },
+    customfield_10850: { name: form.secondaryContact },
+    customfield_23240: { name: form.productManager },
+    customfield_23440: { name: JIRA_ADMIN },
+    customfield_10100: [{ name: JIRA_ADMIN }],
+    customfield_25741: { value: costType },
+    customfield_22043: String(cost),
   };
-
+  if (reporterINumber && reporterINumber !== 'unknown') fields.reporter = { name: reporterINumber };
   Object.keys(fields).forEach(k => (fields[k] == null || fields[k] === '') && delete fields[k]);
-  return { fields };
+  return fields;
 }
 
-// ─── Retry helper ─────────────────────────────────────────────────────────────
-async function jiraRequestWithRetry(method, path, body, token, maxRetries = 4) {
-  let delay = 2000;
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    const result = await jiraRequest(method, path, body, token);
-    if (result.status !== 429) return result;
-    if (attempt < maxRetries) {
-      await new Promise(r => setTimeout(r, delay));
-      delay *= 2;
-    }
+// ─── Routes ───────────────────────────────────────────────────────────────────
+app.get('/api/status', (req, res) => res.json({ ready: !!getJiraToken() }));
+app.get('/api/me',     (req, res) => res.json({ name: getUser(req), userId: getUserId(req) }));
+
+// ─── AI summary generation ────────────────────────────────────────────────────
+app.post('/api/generate-summary', async (req, res) => {
+  const { title } = req.body;
+  if (!title) return res.status(400).json({ error: 'title required' });
+  const baseURL = process.env.ANTHROPIC_BASE_URL;
+  const apiKey  = process.env.ANTHROPIC_API_KEY;
+  if ((!baseURL || baseURL.includes('localhost')) && !apiKey) {
+    return res.status(503).json({ error: 'AI generation not configured.' });
   }
-  return { status: 429, body: { message: 'Rate limit exceeded after retries. Please wait a moment and try again.' } };
-}
+  const opts = { apiKey: apiKey || 'dummy' };
+  if (baseURL && !baseURL.includes('localhost')) opts.baseURL = baseURL;
+  try {
+    const msg = await new Anthropic(opts).messages.create({
+      model: 'claude-sonnet-4-6', max_tokens: 300,
+      messages: [{ role: 'user', content: `Write a concise 2–3 sentence description of what is leading to a cost increase for the following initiative. Be specific, professional. No bullet points.\n\nTitle: "${title}"` }],
+    });
+    res.json({ summary: msg.content.find(b => b.type === 'text')?.text?.trim() || '' });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
 
-// ─── Chat endpoint (streaming SSE) ───────────────────────────────────────────
-app.post('/api/chat', async (req, res) => {
-  const { messages, jiraToken } = req.body;
-  if (!jiraToken) return res.status(400).json({ error: 'JIRA token required' });
+// ─── Create tickets ───────────────────────────────────────────────────────────
+app.post('/api/create-tickets', async (req, res) => {
+  const { form } = req.body;
+  const token = getJiraToken();
+  if (!token) return res.status(500).json({ error: 'JIRA_TOKEN not configured.' });
 
-  const anthropic = new Anthropic({
-    apiKey:  process.env.ANTHROPIC_API_KEY || 'dummy',
-    baseURL: process.env.ANTHROPIC_BASE_URL || 'http://localhost:6655',
-  });
+  const costTypes = [];
+  if (form.infraChecked      && form.infraCost      > 0) costTypes.push({ type: 'Infrastructure', cost: form.infraCost });
+  if (form.softwareChecked   && form.softwareCost   > 0) costTypes.push({ type: 'Software',       cost: form.softwareCost });
+  if (form.contractorChecked && form.contractorCost > 0) costTypes.push({ type: 'Contractors',    cost: form.contractorCost });
+  if (!costTypes.length) return res.status(400).json({ error: 'No cost types selected.' });
 
-  res.setHeader('Content-Type',  'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection',    'keep-alive');
-  res.flushHeaders();
+  const reporterINumber = getUserId(req);
+  const results = [];
+  for (let i = 0; i < costTypes.length; i++) {
+    const { type, cost } = costTypes[i];
+    if (i > 0) await new Promise(r => setTimeout(r, 1000));
+    try {
+      const r = await jiraRequest('POST', '/rest/api/2/issue', { fields: buildIssueFields({ title: form.title, costType: type, cost, form, reporterINumber }) }, token);
+      if (r.status === 201 && r.body?.key) {
+        results.push({ ok: true, key: r.body.key, url: `https://${JIRA_BASE}/browse/${r.body.key}`, summary: `${form.title} - ${type} Cost` });
+      } else if (r.status === 429) {
+        results.push({ ok: false, summary: `${form.title} - ${type} Cost`, error: 'JIRA rate limit hit. Please wait a few minutes and try again.' });
+        break;
+      } else if (r.status === 401) {
+        results.push({ ok: false, summary: `${form.title} - ${type} Cost`, error: 'JIRA token expired. Please update JIRA_TOKEN.' });
+        break;
+      } else {
+        const err = r.body?.errors || r.body?.errorMessages || r.body?.message || JSON.stringify(r.body);
+        results.push({ ok: false, summary: `${form.title} - ${type} Cost`, error: typeof err === 'object' ? JSON.stringify(err) : err });
+      }
+    } catch (e) { results.push({ ok: false, summary: `${form.title} - ${type} Cost`, error: e.message }); }
+  }
+  res.json({ results });
+});
 
-  const send = data => res.write(`data: ${JSON.stringify(data)}\n\n`);
+// ─── Dashboard: fetch Debt tickets not In Execution ───────────────────────────
+app.get('/api/dashboard', async (req, res) => {
+  const token = getJiraToken();
+  if (!token) return res.status(500).json({ error: 'JIRA_TOKEN not configured.' });
+
+  const jql = encodeURIComponent('project = COINS AND issuetype = Debt ORDER BY created DESC');
+  const fields = 'summary,status,created,description,comment,customfield_22043,customfield_10251';
+  try {
+    const r = await jiraRequest('GET', `/rest/api/2/search?jql=${jql}&fields=${fields}&maxResults=50`, null, token, 25000);
+    if (r.status === 429) return res.status(429).json({ error: 'JIRA rate limit hit. Please wait a few minutes and click Refresh.' });
+    if (r.status === 401) return res.status(401).json({ error: 'JIRA token expired. Run: cf set-env coins-agent-api JIRA_TOKEN <new-token> && cf restart coins-agent-api' });
+    if (r.status !== 200) return res.status(r.status).json({ error: r.body?.errorMessages?.[0] || `JIRA returned ${r.status}` });
+
+    const tickets = (r.body.issues || [])
+      .filter(i => (i.fields?.status?.name || '') !== 'In Execution')
+      .map(i => ({
+        key:          i.key,
+        summary:      i.fields.summary,
+        status:       i.fields.status?.name || 'Unknown',
+        created:      i.fields.created,
+        description:  i.fields.description || '',
+        totalCost:    i.fields.customfield_22043 || null,
+        primaryContact: i.fields.customfield_10251?.name || null,
+        comments:     (i.fields.comment?.comments || []).map(c => ({
+          author:  c.author?.displayName || c.author?.name || 'Unknown',
+          body:    c.body,
+          created: c.created,
+        })),
+      }));
+    res.json({ tickets });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ─── Dashboard: AI analysis ───────────────────────────────────────────────────
+app.post('/api/dashboard/analyse', async (req, res) => {
+  const { tickets } = req.body;
+  if (!tickets?.length) return res.json({ insights: [] });
+  const baseURL = process.env.ANTHROPIC_BASE_URL;
+  const apiKey  = process.env.ANTHROPIC_API_KEY;
+  if ((!baseURL || baseURL.includes('localhost')) && !apiKey) return res.status(503).json({ error: 'AI not configured.' });
+  const opts = { apiKey: apiKey || 'dummy' };
+  if (baseURL && !baseURL.includes('localhost')) opts.baseURL = baseURL;
+
+  const prompt = `You are a FinOps manager reviewing COINS cost increase tickets. For each ticket, provide:
+1. A 1–2 sentence actionable insight
+2. A professional follow-up comment to post (max 2 sentences)
+3. A suggested status transition (exact JIRA name: "In Execution", "FinOps Analysis", "Architect Review", "Program Management Review and Planning", or null)
+
+Return ONLY a JSON array, no markdown:
+[{"key":"COINS-XXX","insight":"...","suggestedComment":"...","suggestedStatus":null,"suggestedStatusLabel":null}]
+
+Tickets:
+${tickets.map(t => `---\nTicket: ${t.key}\nSummary: ${t.summary}\nStatus: ${t.status}\nCost: ${t.totalCost || 'unspecified'}\nDescription: ${t.description?.slice(0,300)}\nComments:\n${t.comments.map(c => `[${c.created?.slice(0,10)} by ${c.author}]: ${c.body}`).join('\n') || 'none'}`).join('\n')}`;
 
   try {
-    let fullText = '';
-
-    const stream = anthropic.messages.stream({
-      model:      'claude-sonnet-4-6',
-      max_tokens: 4096,
-      system:     SYSTEM_PROMPT,
-      messages,
-    });
-
-    for await (const event of stream) {
-      if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-        fullText += event.delta.text;
-        send({ type: 'delta', text: event.delta.text });
-      }
-    }
-
-    const ticketMatch = fullText.match(/<CREATE_TICKET>([\s\S]*?)<\/CREATE_TICKET>/);
-    if (ticketMatch) {
-      try {
-        const ticketData = JSON.parse(ticketMatch[1].trim());
-        send({ type: 'status', text: '⏳ Creating your JIRA ticket...' });
-
-        const payload = buildJiraPayload(ticketData);
-        const result  = await jiraRequestWithRetry('POST', '/rest/api/2/issue', payload, jiraToken);
-
-        if (result.status === 201 && result.body?.key) {
-          send({
-            type:    'ticket_created',
-            key:     result.body.key,
-            url:     `https://${JIRA_BASE}/browse/${result.body.key}`,
-            summary: ticketData.summary,
-          });
-        } else {
-          const errors = result.body?.errors || result.body?.errorMessages || result.body;
-          send({ type: 'ticket_error', error: JSON.stringify(errors) });
-        }
-      } catch (e) {
-        send({ type: 'ticket_error', error: e.message });
-      }
-    }
-
-    send({ type: 'done' });
-    res.end();
-  } catch (err) {
-    send({ type: 'error', error: err.message });
-    res.end();
-  }
+    const msg = await new Anthropic(opts).messages.create({ model: 'claude-sonnet-4-6', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] });
+    const text = msg.content.find(b => b.type === 'text')?.text || '[]';
+    res.json({ insights: JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim()) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// ─── Token validation ─────────────────────────────────────────────────────────
-app.post('/api/validate-token', async (req, res) => {
-  const { jiraToken } = req.body;
-  if (!jiraToken) return res.json({ valid: false, reason: 'No token provided.' });
-  // Always let the user in — token is verified implicitly on first JIRA call.
-  // The /myself endpoint is too aggressively rate-limited on this instance.
-  return res.json({ valid: true, displayName: 'JIRA User' });
-});
+// ─── Dashboard: execute action ────────────────────────────────────────────────
+app.post('/api/dashboard/action', async (req, res) => {
+  const { key, actionType, value } = req.body;
+  const token = getJiraToken();
+  if (!token) return res.status(500).json({ error: 'JIRA_TOKEN not configured.' });
+  if (!key || !actionType || !value) return res.status(400).json({ error: 'key, actionType and value required.' });
 
-// ─── User resolver ────────────────────────────────────────────────────────────
-app.post('/api/resolve-user', async (req, res) => {
-  const { inumber, jiraToken } = req.body;
-  const name = await resolveUser(inumber, jiraToken);
-  res.json({ name });
+  try {
+    if (actionType === 'comment') {
+      const r = await jiraRequest('POST', `/rest/api/2/issue/${key}/comment`, { body: value }, token);
+      return r.status === 201 ? res.json({ ok: true }) : res.status(r.status).json({ error: r.body?.errorMessages?.[0] || `JIRA returned ${r.status}` });
+    }
+    if (actionType === 'transition') {
+      const tr = await jiraRequest('GET', `/rest/api/2/issue/${key}/transitions`, null, token);
+      if (tr.status !== 200) return res.status(tr.status).json({ error: 'Could not fetch transitions.' });
+      const match = (tr.body.transitions || []).find(t => t.name.toLowerCase() === value.toLowerCase() || t.to?.name?.toLowerCase() === value.toLowerCase());
+      if (!match) return res.status(400).json({ error: `Transition "${value}" not found. Available: ${(tr.body.transitions || []).map(t => t.name).join(', ')}` });
+      const r = await jiraRequest('POST', `/rest/api/2/issue/${key}/transitions`, { transition: { id: match.id } }, token);
+      return r.status === 204 ? res.json({ ok: true }) : res.status(r.status).json({ error: r.body?.errorMessages?.[0] || `JIRA returned ${r.status}` });
+    }
+    res.status(400).json({ error: `Unknown actionType: ${actionType}` });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 const PORT = process.env.PORT || 3000;

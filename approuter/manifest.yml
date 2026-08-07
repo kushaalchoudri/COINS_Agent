@@ -1,0 +1,27 @@
+---
+applications:
+  - name: coins-agent-approuter
+    path: .
+    memory: 128M
+    disk_quota: 256M
+    instances: 1
+    buildpacks:
+      - nodejs_buildpack
+    services:
+      - coins-agent-xsuaa
+    routes:
+      - route: coins-agent.cfapps.eu01-canary.hana.ondemand.com
+    env:
+      destinations: >
+        [
+          {
+            "name": "coins-agent-static",
+            "url": "https://coins-agent-ui.cfapps.eu01-canary.hana.ondemand.com",
+            "forwardAuthToken": false
+          },
+          {
+            "name": "coins-agent-api",
+            "url": "https://coins-agent-api-svc.cfapps.eu01-canary.hana.ondemand.com",
+            "forwardAuthToken": true
+          }
+        ]
