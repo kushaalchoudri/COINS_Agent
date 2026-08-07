@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>COINS — Approved by Leadership</title>
+<style>
+  :root {
+    --surface-1:#fcfcfb; --surface-2:#f4f3ef;
+    --text-1:#0b0b0b; --text-2:#52514e; --text-muted:#898781;
+    --border:#e1e0d9; --baseline:#c3c2b7;
+    --blue:#2a78d6; --orange:#eb6834; --aqua:#1baf7a;
+    --yellow:#eda100; --green:#008300;
+    --prod-bg:#e8f0fb; --prod-fg:#2a78d6;
+    --poc-bg:#fdf0e8;  --poc-fg:#eb6834;
+    --infra-dot:#2a78d6; --sw-dot:#eb6834;
+    --good:#0ca30c; --warn:#fab219; --critical:#d03b3b;
+    --radius:8px; --font:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:#f0f2f5;color:var(--text-1);min-height:100vh;padding:24px 20px 48px}
+
+  /* header */
+  .page-header{background:var(--surface-1);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .page-header h1{font-size:1.1rem;font-weight:700;color:var(--text-1)}
+  .page-header .subtitle{font-size:.8rem;color:var(--text-muted);margin-top:2px}
+  .badge{display:inline-flex;align-items:center;gap:5px;background:#e8f0fb;color:#1c5cab;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid #bee0f7}
+
+  /* stat tiles */
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+  .stat-tile{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+  .stat-tile .label{font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:6px}
+  .stat-tile .value{font-size:1.5rem;font-weight:800;color:var(--text-1);font-variant-numeric:tabular-nums;line-height:1}
+  .stat-tile .sub{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+  .stat-tile.blue .value{color:var(--blue)}
+  .stat-tile.orange .value{color:var(--orange)}
+  .stat-tile.green .value{color:var(--good)}
+
+  /* chart row */
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+  @media(max-width:640px){.charts-row{grid-template-columns:1fr}}
+  .chart-card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+  .chart-card h3{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:14px}
+
+  /* bar chart */
+  .bar-chart{display:flex;flex-direction:column;gap:10px}
+  .bar-row{display:flex;align-items:center;gap:8px;font-size:.8rem}
+  .bar-label{width:80px;flex-shrink:0;color:var(--text-2);text-align:right;font-size:.75rem}
+  .bar-track{flex:1;height:20px;background:var(--surface-2);border-radius:4px;overflow:hidden;position:relative}
+  .bar-fill{height:100%;border-radius:4px;transition:width .4s ease}
+  .bar-val{width:90px;flex-shrink:0;font-weight:700;font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--text-1);text-align:right}
+
+  /* donut */
+  .donut-wrap{display:flex;align-items:center;gap:20px}
+  .donut-legend{display:flex;flex-direction:column;gap:8px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:.8rem}
+  .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+  /* filters */
+  .filter-bar{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:12px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .filter-bar label{font-size:.78rem;font-weight:600;color:var(--text-muted)}
+  .filter-bar select,.filter-bar input{font-family:var(--font);font-size:.8rem;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-1);outline:none;cursor:pointer}
+  .filter-bar select:focus,.filter-bar input:focus{border-color:var(--blue)}
+  .ticket-count{margin-left:auto;font-size:.78rem;color:var(--text-muted)}
+
+  /* table */
+  .table-wrap{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  thead th{background:var(--surface-2);padding:10px 14px;text-align:left;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
+  thead th:hover{color:var(--text-1)}
+  thead th.sorted{color:var(--blue)}
+  thead th .sort-arrow{margin-left:4px;opacity:.5;font-size:.65rem}
+  thead th.sorted .sort-arrow{opacity:1}
+  tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:#f5f7fc}
+  td{padding:10px 14px;vertical-align:middle}
+  td.key a{font-weight:700;color:var(--blue);text-decoration:none;font-variant-numeric:tabular-nums}
+  td.key a:hover{text-decoration:underline}
+  td.summary{max-width:280px;color:var(--text-1)}
+  td.summary span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  td.cost{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--text-1)}
+  td.cost.high{color:#b54a00}
+  td.updated{color:var(--text-muted);white-space:nowrap;font-size:.75rem}
+  td.assignee{color:var(--text-2);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;font-size:.72rem;font-weight:700;white-space:nowrap}
+  .chip.prod{background:var(--prod-bg);color:var(--prod-fg)}
+  .chip.poc{background:var(--poc-bg);color:var(--poc-fg)}
+  .chip.infra{background:#e8f5e9;color:#2e7d32}
+  .chip.sw{background:#fff3e0;color:#e65100}
+  .chip.exec{background:#e8f0fb;color:#1565c0}
+  .chip.done{background:#e8f5e9;color:#1b5e20}
+
+  .total-row td{font-weight:800;background:var(--surface-2);color:var(--text-1)}
+  .total-row td.cost{color:var(--blue)}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>COINS — Approved by Leadership <span class="badge">✓ In Execution / Completed</span></h1>
+    <div class="subtitle">Debt tickets · Fix version 2026 · Excluding COINS-456 · Sorted by last updated</div>
+  </div>
+  <div style="font-size:.78rem;color:var(--text-muted)">Filter: <a href="https://jira.tools.sap/issues/?filter=399776" target="_blank" style="color:var(--blue)">JIRA Filter 399776 ↗</a></div>
+</div>
+
+<div class="stats-row" id="stats-row"></div>
+
+<div class="charts-row">
+  <div class="chart-card">
+    <h3>Cost by Category</h3>
+    <div class="bar-chart" id="bar-cat"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Cost by Type</h3>
+    <div class="bar-chart" id="bar-type"></div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <label>Category</label>
+  <select id="f-cat"><option value="">All</option><option>Production</option><option>Test/POC</option></select>
+  <label>Type</label>
+  <select id="f-type"><option value="">All</option><option>Infrastructure</option><option>Software</option></select>
+  <label>Status</label>
+  <select id="f-status"><option value="">All</option><option>In Execution</option><option>Completed</option></select>
+  <label>Search</label>
+  <input type="text" id="f-search" placeholder="Key or summary…" style="width:180px"/>
+  <span class="ticket-count" id="ticket-count"></span>
+</div>
+
+<div class="table-wrap">
+  <table id="main-table">
+    <thead>
+      <tr>
+        <th class="sorted" data-col="key">Ticket <span class="sort-arrow">▲</span></th>
+        <th data-col="summary">Summary <span class="sort-arrow">⇅</span></th>
+        <th data-col="status">Status <span class="sort-arrow">⇅</span></th>
+        <th data-col="category">Category <span class="sort-arrow">⇅</span></th>
+        <th data-col="type">Type <span class="sort-arrow">⇅</span></th>
+        <th data-col="cost_num" style="text-align:right">Total Cost (€) <span class="sort-arrow">⇅</span></th>
+        <th data-col="assignee">Assignee <span class="sort-arrow">⇅</span></th>
+        <th data-col="updated">Updated <span class="sort-arrow">⇅</span></th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+    <tfoot id="table-foot"></tfoot>
+  </table>
+</div>
+
+<script>
+const RAW = </script>
+<script id="data-inject">
+</script>
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const DATA = [
+  {"key":"COINS-466","summary":"[BTP Costs]: 1H2026 - SAP SuccessFactors Organizational Modeling and Workforce Scheduling","status":"In Execution","cost_raw":"€165,000","cost_num":165000,"category":"Production","type":"Infrastructure","assignee":"Ahmed, Syed Muddasir","updated":"2026-07-27"},
+  {"key":"COINS-514","summary":"Request one Application Pool for LMS QAPATCHPREVIEW","status":"In Execution","cost_raw":"€ 1260.48","cost_num":1260.48,"category":"Test/POC","type":"Infrastructure","assignee":"Loges, Tiago","updated":"2026-07-24"},
+  {"key":"COINS-509","summary":"Cost for BTP Kafka Cluster in DCE ENGCAND env","status":"In Execution","cost_raw":"972€","cost_num":972,"category":"Test/POC","type":"Infrastructure","assignee":"Huang, Jieyan","updated":"2026-07-24"},
+  {"key":"COINS-513","summary":"PAM cost for 2026","status":"In Execution","cost_raw":"€50,000","cost_num":50000,"category":"Production","type":"Infrastructure","assignee":"Adiyodi Chettayil, Sajeesh Mohanan","updated":"2026-07-24"},
+  {"key":"COINS-505","summary":"[All in on AI] Enable Gemini 3.5 Flash access for SuperAgent model certification experiments","status":"In Execution","cost_raw":"1,850","cost_num":1850,"category":"Test/POC","type":"Infrastructure","assignee":"Zhao, Yang","updated":"2026-07-23"},
+  {"key":"COINS-488","summary":"Rustici - Infra for dedicated HANA Cloud Instance - QA and PerfLoad Env","status":"In Execution","cost_raw":"€ 59,400","cost_num":59400,"category":"Test/POC","type":"Infrastructure","assignee":"Chavali, Satish","updated":"2026-07-22"},
+  {"key":"COINS-487","summary":"SQL server software license renewal","status":"In Execution","cost_raw":"€ 1,100,000","cost_num":1100000,"category":"Production","type":"Software","assignee":"Arukala, Prashanth","updated":"2026-07-17"},
+  {"key":"COINS-503","summary":"Redis Containerization - Request for 4 dedicated Redis VMs for native cluster setup in PerfShare","status":"In Execution","cost_raw":"2,262.48","cost_num":2262.48,"category":"Test/POC","type":"Infrastructure","assignee":"Han, Bing","updated":"2026-07-16"},
+  {"key":"COINS-467","summary":"Add REDIS servers to DC55 Production","status":"In Execution","cost_raw":"€28,560","cost_num":28560,"category":"Production","type":"Infrastructure","assignee":"McElhinney, Dave","updated":"2026-07-16"},
+  {"key":"COINS-494","summary":"Additional Redis VMs Required for API Server Session Data Persistence","status":"In Execution","cost_raw":"€ 3,351.40","cost_num":3351.40,"category":"Production","type":"Infrastructure","assignee":"Han, Bing","updated":"2026-07-07"},
+  {"key":"COINS-424","summary":"Onboarding of Successfactors Domain controller on Dynatrace","status":"In Execution","cost_raw":"€ 10,000","cost_num":10000,"category":"Production","type":"Software","assignee":"Raj, Dinesh","updated":"2026-07-02"},
+  {"key":"COINS-483","summary":"SAP DS DC80 Stack Build for Indian Govt Entity","status":"In Execution","cost_raw":"$39,784.56","cost_num":39784.56,"category":"Production","type":"Infrastructure","assignee":"Singh, Manish","updated":"2026-07-02"},
+  {"key":"COINS-435","summary":"New LMS DB & App pool creation for starbucks customer","status":"In Execution","cost_raw":"€ 111,084.78","cost_num":111084.78,"category":"Production","type":"Infrastructure","assignee":"Makhija, Tanvi","updated":"2026-07-02"},
+  {"key":"COINS-481","summary":"HCM Cloud Ops Portal Server Upgrade","status":"In Execution","cost_raw":"2,258.52","cost_num":2258.52,"category":"Production","type":"Infrastructure","assignee":"Mandapati, Rajit Reddy","updated":"2026-06-17"},
+  {"key":"COINS-415","summary":"[Infrastructure]: Routing LMS UI/WEB traffic via APIGEE","status":"In Execution","cost_raw":"€ 140,000","cost_num":140000,"category":"Production","type":"Infrastructure","assignee":"Chavali, Satish","updated":"2026-06-16"},
+  {"key":"COINS-475","summary":"SmartRecruiters Analytics: Setup Kafka MirrorMaker2 in SF DCs","status":"In Execution","cost_raw":"€ 25,000","cost_num":25000,"category":"Production","type":"Infrastructure","assignee":"Lamba, Arush","updated":"2026-06-05"},
+  {"key":"COINS-459","summary":"build PerfEngg in DC64","status":"In Execution","cost_raw":"€ 2,086.25","cost_num":2086.25,"category":"Test/POC","type":"Infrastructure","assignee":"Deng, Wilson","updated":"2026-05-28"},
+  {"key":"COINS-479","summary":"Cost Increase for Microservice: Position Budgeting Control - North America, Europe, Asia","status":"In Execution","cost_raw":"€61,335.77","cost_num":61335.77,"category":"Production","type":"Infrastructure","assignee":"Mohammed, Salman","updated":"2026-05-14"},
+  {"key":"COINS-444","summary":"[BDC] Peak season capacity for ConfluentCloud","status":"In Execution","cost_raw":"€ 33,628.85","cost_num":33628.85,"category":"Production","type":"Infrastructure","assignee":"Zhang, Reggie","updated":"2026-05-06"},
+  {"key":"COINS-417","summary":"Extend PerfHanaCloud on HyperScaler (DC01) to support 50k concurrency","status":"In Execution","cost_raw":"$283,012.24","cost_num":283012.24,"category":"Test/POC","type":"Infrastructure","assignee":"Joshi, Amit","updated":"2026-05-04"},
+  {"key":"COINS-477","summary":"Need a one year software contract with Densify/Kubex","status":"In Execution","cost_raw":"€ 59,480","cost_num":59480,"category":"Production","type":"Software","assignee":"Ponnuswamy, Elayaraja","updated":"2026-05-04"},
+  {"key":"COINS-473","summary":"Peak Season DB Cost Increase 2026 - DC55","status":"In Execution","cost_raw":"$185,200","cost_num":185200,"category":"Production","type":"Infrastructure","assignee":"Karra, Kiran","updated":"2026-05-04"},
+  {"key":"COINS-437","summary":"[BTP Costs]: Message Queuing for the SFPay (R&D)","status":"In Execution","cost_raw":"€45,984","cost_num":45984,"category":"Test/POC","type":"Infrastructure","assignee":"Bhati, Abhishek","updated":"2026-04-02"},
+  {"key":"COINS-442","summary":"Dynatrace Synthetic ActiveGate VM build (RHEL)","status":"In Execution","cost_raw":"€85,000","cost_num":85000,"category":"Production","type":"Infrastructure","assignee":"Raj, Dinesh","updated":"2026-04-02"},
+  {"key":"COINS-428","summary":"[Business Case]: HCM Hana Cloud Adoption - 2026 (BizX & LMS)","status":"In Execution","cost_raw":"€ 4,400,000","cost_num":4400000,"category":"Production","type":"Infrastructure","assignee":"Chandragiri, Venkat Sheshadri","updated":"2026-04-02"},
+  {"key":"COINS-390","summary":"[Software-Others]: LMS search/People Search on Elasticsearch","status":"In Execution","cost_raw":"€ 290,000","cost_num":290000,"category":"Production","type":"Software","assignee":"He, Rocky","updated":"2026-04-01"},
+  {"key":"COINS-440","summary":"Peak season capacity for BizX","status":"In Execution","cost_raw":"€437,200","cost_num":437200,"category":"Production","type":"Infrastructure","assignee":"Felso, Raimund David","updated":"2026-03-26"},
+  {"key":"COINS-403","summary":"[Business Case]: ECP on S/4HANA (H4S4)","status":"In Execution","cost_raw":"€ 1,079,292.97","cost_num":1079292.97,"category":"Production","type":"Infrastructure","assignee":"Bhanot, Meenu","updated":"2026-03-26"},
+  {"key":"COINS-458","summary":"Additional BIRT Servers for handling the offline report","status":"In Execution","cost_raw":"€ 58,165.64","cost_num":58165.64,"category":"Production","type":"Infrastructure","assignee":"Sridharan, Sriram","updated":"2026-03-23"},
+  {"key":"COINS-423","summary":"[Infrastructure]: HCM Advanced Encryption","status":"In Execution","cost_raw":"€ 142,148.92","cost_num":142148.92,"category":"Production","type":"Infrastructure","assignee":"Yang, May","updated":"2026-03-23"},
+  {"key":"COINS-461","summary":"Cost Increase for Microservice: Position Budgeting Control - DC82/84","status":"In Execution","cost_raw":"€ 14,427.38","cost_num":14427.38,"category":"Production","type":"Infrastructure","assignee":"Mohammed, Salman","updated":"2026-03-12"},
+  {"key":"COINS-457","summary":"Rustici - Infra for DC41 preview Cost","status":"In Execution","cost_raw":"€ 70,054.85","cost_num":70054.85,"category":"Production","type":"Infrastructure","assignee":"Ayyagari, Sirisha","updated":"2026-03-12"},
+  {"key":"COINS-410","summary":"Containerization Bubble Cost","status":"In Execution","cost_raw":"€181,112","cost_num":181112,"category":"Production","type":"Infrastructure","assignee":"Li, Summer","updated":"2026-03-12"},
+  {"key":"COINS-448","summary":"Rollout Early Preview Environment for BizX & LMS on two sites","status":"In Execution","cost_raw":"€ 678,565","cost_num":678565,"category":"Test/POC","type":"Infrastructure","assignee":"Oshinoiki, Kike","updated":"2026-03-12"},
+  {"key":"COINS-432","summary":"Renewal 2025 - SolarWinds ID SW21888985","status":"In Execution","cost_raw":"€12,670.56","cost_num":12670.56,"category":"Production","type":"Software","assignee":"Tej, Santosh","updated":"2026-03-12"},
+  {"key":"COINS-445","summary":"Akamai API Protector","status":"In Execution","cost_raw":"€351,987.36","cost_num":351987.36,"category":"Production","type":"Software","assignee":"Karnik, Archana","updated":"2026-03-09"},
+  {"key":"COINS-455","summary":"Azure Multi AZ Testing - DC01","status":"In Execution","cost_raw":"€ 57,000","cost_num":57000,"category":"Test/POC","type":"Infrastructure","assignee":"Sridharan, Sriram","updated":"2026-03-04"},
+  {"key":"COINS-404","summary":"[BTP Costs]: Message Queuing for the SFPay (CoC)","status":"In Execution","cost_raw":"€22,272","cost_num":22272,"category":"Production","type":"Infrastructure","assignee":"Bhati, Abhishek","updated":"2026-03-04"},
+  {"key":"COINS-421","summary":"Solarwinds DPA license renewal cost increase","status":"In Execution","cost_raw":"€102,729.77","cost_num":102729.77,"category":"Production","type":"Software","assignee":"Gandrakota, Vijay","updated":"2026-03-04"},
+  {"key":"COINS-422","summary":"[AppOps]: Visual studio license for professional services (Triumph project)","status":"In Execution","cost_raw":"€15,372","cost_num":15372,"category":"Production","type":"Software","assignee":"Ghosh, Suman","updated":"2026-03-04"},
+  {"key":"COINS-429","summary":"[AppOps]: RMK QA app builds on 2022 Platform","status":"In Execution","cost_raw":"€ 14,167","cost_num":14167,"category":"Test/POC","type":"Infrastructure","assignee":"Ghosh, Suman","updated":"2026-03-04"},
+  {"key":"COINS-430","summary":"[PLTOps]: CVO- GCNV cloud native Storage migration","status":"In Execution","cost_raw":"€100,000","cost_num":100000,"category":"Production","type":"Infrastructure","assignee":"Gumadavalli, Anil Kumar","updated":"2026-03-04"},
+  {"key":"COINS-431","summary":"[BISO]: Software Increase","status":"In Execution","cost_raw":"€190,000","cost_num":190000,"category":"Production","type":"Software","assignee":"Talwalkar, Umesh","updated":"2026-03-04"},
+  {"key":"COINS-438","summary":"AI Ops Effort to reduce Toil","status":"In Execution","cost_raw":"€700,000","cost_num":700000,"category":"Test/POC","type":"Infrastructure","assignee":"Kushwaha, Subodh","updated":"2026-03-04"},
+  {"key":"COINS-393","summary":"[BTP Costs]: SAP SuccessFactors Payroll Reuse Services (CoC)","status":"In Execution","cost_raw":"€268,711.08","cost_num":268711.08,"category":"Production","type":"Infrastructure","assignee":"Bhati, Abhishek","updated":"2026-03-04"},
+  {"key":"COINS-391","summary":"[BTP Costs]: SAP SuccessFactors Payroll Reuse Services in R&D Space","status":"In Execution","cost_raw":"€44,559","cost_num":44559,"category":"Test/POC","type":"Infrastructure","assignee":"Bhati, Abhishek","updated":"2026-03-04"},
+  {"key":"COINS-387","summary":"[PLTOps]: Chef Automate and Chef enterprise licenses renewal","status":"In Execution","cost_raw":"€700,000","cost_num":700000,"category":"Production","type":"Software","assignee":"RJ, Prasanth","updated":"2026-03-04"},
+  {"key":"COINS-434","summary":"Capacity for consul test bed","status":"In Execution","cost_raw":"€ 3,880.8","cost_num":3880.8,"category":"Test/POC","type":"Infrastructure","assignee":"Kandi, Satish","updated":"2026-03-04"},
+  {"key":"COINS-384","summary":"[PLTOps]: Palo Alto Firewall Renewal","status":"In Execution","cost_raw":"€ 1,100,000","cost_num":1100000,"category":"Production","type":"Software","assignee":"Gujral, Ashish","updated":"2026-03-04"},
+  {"key":"COINS-341","summary":"[Business Case]: SuSE 12.x to 15.x migration","status":"In Execution","cost_raw":"€ 1,271,808.01","cost_num":1271808.01,"category":"Production","type":"Infrastructure","assignee":"Godishala, Shravan","updated":"2026-03-04"}
+];
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const fmt = n => '€' + n.toLocaleString('de-DE', {minimumFractionDigits:0, maximumFractionDigits:0});
+const fmtM = n => n >= 1e6 ? `€${(n/1e6).toFixed(2)}M` : n >= 1e3 ? `€${(n/1e3).toFixed(0)}K` : `€${n.toLocaleString('de-DE')}`;
+
+// ── Stat tiles ────────────────────────────────────────────────────────────────
+function renderStats(data) {
+  const total  = data.reduce((s,r) => s + r.cost_num, 0);
+  const prod   = data.filter(r => r.category === 'Production');
+  const poc    = data.filter(r => r.category !== 'Production');
+  const tProd  = prod.reduce((s,r) => s + r.cost_num, 0);
+  const tPoc   = poc.reduce((s,r) => s + r.cost_num, 0);
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-tile">
+      <div class="label">Total Tickets</div>
+      <div class="value">${data.length}</div>
+      <div class="sub">${prod.length} Production · ${poc.length} Test/POC</div>
+    </div>
+    <div class="stat-tile blue">
+      <div class="label">Grand Total Cost</div>
+      <div class="value">${fmtM(total)}</div>
+      <div class="sub">${fmt(total)}</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">Production Cost</div>
+      <div class="value" style="color:var(--blue)">${fmtM(tProd)}</div>
+      <div class="sub">${prod.length} tickets · ${(tProd/total*100).toFixed(0)}%</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">Test / POC Cost</div>
+      <div class="value" style="color:var(--orange)">${fmtM(tPoc)}</div>
+      <div class="sub">${poc.length} tickets · ${(tPoc/total*100).toFixed(0)}%</div>
+    </div>
+    <div class="stat-tile green">
+      <div class="label">Infrastructure</div>
+      <div class="value" style="color:var(--aqua)">${data.filter(r=>r.type==='Infrastructure').length}</div>
+      <div class="sub">tickets</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">Software</div>
+      <div class="value" style="color:var(--orange)">${data.filter(r=>r.type==='Software').length}</div>
+      <div class="sub">tickets</div>
+    </div>
+  `;
+}
+
+// ── Bar charts ────────────────────────────────────────────────────────────────
+function renderBars(data) {
+  const catData = [
+    {label:'Production', val: data.filter(r=>r.category==='Production').reduce((s,r)=>s+r.cost_num,0), color:'var(--blue)'},
+    {label:'Test/POC',   val: data.filter(r=>r.category!=='Production').reduce((s,r)=>s+r.cost_num,0), color:'var(--orange)'},
+  ];
+  const maxCat = Math.max(...catData.map(d=>d.val));
+  document.getElementById('bar-cat').innerHTML = catData.map(d => `
+    <div class="bar-row">
+      <div class="bar-label">${d.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.val/maxCat*100).toFixed(1)}%;background:${d.color}"></div></div>
+      <div class="bar-val">${fmtM(d.val)}</div>
+    </div>`).join('');
+
+  const typeData = [
+    {label:'Infrastructure', val: data.filter(r=>r.type==='Infrastructure').reduce((s,r)=>s+r.cost_num,0), color:'var(--aqua)'},
+    {label:'Software',       val: data.filter(r=>r.type==='Software').reduce((s,r)=>s+r.cost_num,0),       color:'var(--yellow)'},
+  ];
+  const maxType = Math.max(...typeData.map(d=>d.val));
+  document.getElementById('bar-type').innerHTML = typeData.map(d => `
+    <div class="bar-row">
+      <div class="bar-label">${d.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.val/maxType*100).toFixed(1)}%;background:${d.color}"></div></div>
+      <div class="bar-val">${fmtM(d.val)}</div>
+    </div>`).join('');
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+let sortCol = 'updated', sortDir = -1;
+
+function renderTable(data) {
+  const body = document.getElementById('table-body');
+  const foot = document.getElementById('table-foot');
+  const total = data.reduce((s,r) => s + r.cost_num, 0);
+
+  body.innerHTML = data.map(r => `
+    <tr>
+      <td class="key"><a href="https://jira.tools.sap/browse/${r.key}" target="_blank">${r.key}</a></td>
+      <td class="summary"><span title="${r.summary.replace(/"/g,'&quot;')}">${r.summary}</span></td>
+      <td><span class="chip exec">${r.status}</span></td>
+      <td><span class="chip ${r.category==='Production'?'prod':'poc'}">${r.category}</span></td>
+      <td><span class="chip ${r.type==='Infrastructure'?'infra':'sw'}">${r.type}</span></td>
+      <td class="cost${r.cost_num>=500000?' high':''}">${r.cost_raw || '—'}</td>
+      <td class="assignee" title="${r.assignee}">${r.assignee}</td>
+      <td class="updated">${r.updated}</td>
+    </tr>`).join('');
+
+  foot.innerHTML = `<tr class="total-row">
+    <td colspan="5" style="padding:10px 14px;font-size:.82rem">Total — ${data.length} ticket${data.length!==1?'s':''}</td>
+    <td class="cost" style="text-align:right;padding:10px 14px">${fmt(total)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+
+  document.getElementById('ticket-count').textContent = `Showing ${data.length} of ${DATA.length} tickets`;
+}
+
+// ── Sort ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('thead th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (sortCol === col) sortDir *= -1; else { sortCol = col; sortDir = -1; }
+    document.querySelectorAll('thead th').forEach(t => {
+      t.classList.remove('sorted');
+      t.querySelector('.sort-arrow').textContent = '⇅';
+    });
+    th.classList.add('sorted');
+    th.querySelector('.sort-arrow').textContent = sortDir === 1 ? '▲' : '▼';
+    applyFilters();
+  });
+});
+
+// ── Filters ───────────────────────────────────────────────────────────────────
+function applyFilters() {
+  const cat    = document.getElementById('f-cat').value;
+  const type   = document.getElementById('f-type').value;
+  const status = document.getElementById('f-status').value;
+  const q      = document.getElementById('f-search').value.toLowerCase();
+
+  let filtered = DATA.filter(r =>
+    (!cat    || r.category === cat) &&
+    (!type   || r.type     === type) &&
+    (!status || r.status   === status) &&
+    (!q      || r.key.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q))
+  );
+
+  filtered.sort((a,b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (typeof va === 'number') return sortDir * (va - vb);
+    return sortDir * String(va||'').localeCompare(String(vb||''));
+  });
+
+  renderStats(filtered);
+  renderBars(filtered);
+  renderTable(filtered);
+}
+
+['f-cat','f-type','f-status'].forEach(id =>
+  document.getElementById(id).addEventListener('change', applyFilters));
+document.getElementById('f-search').addEventListener('input', applyFilters);
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+applyFilters();
+</script>
+</body>
+</html>
